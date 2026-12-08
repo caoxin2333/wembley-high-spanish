@@ -3,345 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wembley High Spanish — AQA GCSE (8692) &amp; KS3 Teacher Studio</title>
-  <meta name="description" content="Wembley High Technology College Spanish Studio — AQA GCSE Spanish (8692) and KS3 teacher resource generator aligned to the WHTC 2026–27 Spanish Curriculum Map." />
+  <title>Wembley High Spanish — Teacher Studio &amp; Student Revision Hub</title>
+  <meta name="description" content="Wembley High Technology College Spanish — separate Teacher Resource Studio and Student Revision Hub aligned to AQA GCSE Spanish (8692) and the 2026–27 Curriculum Map." />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <header class="site-header no-print">
+  <header class="site-header">
     <div class="header-top">
-      <div class="brand-group">
-        <a class="brand-word" href="#worksheets">Wembley High <em>Spanish</em></a>
-        <div class="brand-meta">
-          <h1>Wembley High Technology College · AQA GCSE (8692) &amp; KS3</h1>
-          <p>2026–27 Spanish Curriculum Map · Years 7–11 · Foundation &amp; Higher · Achievement for All</p>
+      <a class="brand-group" href="index.html">
+        <span class="wh-crest" aria-hidden="true">W<span>H</span></span>
+        <div>
+          <div class="brand-word">Wembley High <em>Spanish</em></div>
+          <p class="brand-sub">Wembley High Technology College · Achievement for All</p>
         </div>
-      </div>
+      </a>
       <div class="header-actions">
-        <button type="button" id="globalPrintBtn" class="btn">Print / PDF</button>
-        <button type="button" id="globalWordBtn" class="btn btn-olive">Export Word (.docx)</button>
+        <a href="student.html" class="btn btn-primary">Student Hub</a>
+        <a href="teacher.html" class="btn btn-olive">Teacher Studio</a>
       </div>
     </div>
-    <nav class="header-nav" aria-label="Spanish Studio Modules" role="tablist">
-      <button type="button" class="nav-tab active" data-studio="worksheets" role="tab" aria-selected="true">Worksheets &amp; Papers <span class="phase-tag">P1</span></button>
-      <button type="button" class="nav-tab" data-studio="starters" role="tab" aria-selected="false">Lesson Starters (16:9) <span class="phase-tag">P1</span></button>
-      <button type="button" class="nav-tab" data-studio="verbs" role="tab" aria-selected="false">Verb &amp; Tense Gym <span class="phase-tag">P1</span></button>
-      <button type="button" class="nav-tab" data-studio="vocab" role="tab" aria-selected="false">Vocab &amp; Exam Traps <span class="phase-tag">P1</span></button>
-      <button type="button" class="nav-tab" data-studio="speaking" role="tab" aria-selected="false">Speaking &amp; Dictation <span class="phase-tag phase2">P2</span></button>
-      <button type="button" class="nav-tab" data-studio="writing" role="tab" aria-selected="false">Writing &amp; Sentence Builder <span class="phase-tag phase2">P2</span></button>
-    </nav>
   </header>
 
-  <section class="curriculum-ribbon no-print" aria-label="Curriculum Context Selector">
-    <div class="curriculum-ribbon-inner">
-      <div class="curriculum-controls">
-        <div class="ribbon-field">
-          <label for="trackSelect">Year / Pathway (2026–27)</label>
-          <select id="trackSelect"></select>
-        </div>
-        <div class="ribbon-field">
-          <label for="htSelect">Half Term</label>
-          <select id="htSelect"></select>
-        </div>
-        <div class="ribbon-field">
-          <label for="topicFilterSelect">AQA 8692 Topic Focus</label>
-          <select id="topicFilterSelect"></select>
-        </div>
-        <div class="ribbon-field" style="min-width:auto">
-          <label>AQA Tier</label>
-          <div class="tier-toggle" role="group" aria-label="AQA Tier">
-            <button type="button" class="tier-btn" data-tier="Foundation">Foundation</button>
-            <button type="button" class="tier-btn active" data-tier="Higher">Higher</button>
-          </div>
-        </div>
-      </div>
-      <div class="curriculum-summary-bar" id="curriculumSummaryBar"></div>
+  <section class="portal-hero">
+    <div class="portal-hero-inner">
+      <div class="portal-kicker">AQA GCSE Spanish (8692) &amp; KS3 · 2026–27 Curriculum Map</div>
+      <h1>Wembley High <em>Spanish</em></h1>
+      <p class="portal-lead">Two purpose-built platforms aligned to every half term from Year 7 to Year 11: a classroom resource studio for teachers, and an interactive self-study revision hub for students.</p>
     </div>
   </section>
 
-  <main class="app-shell">
-    <!-- ==================== 1. WORKSHEETS & PAPERS ==================== -->
-    <section id="studio-worksheets" class="studio-view">
-      <div class="studio-grid">
-        <aside class="sidebar-card no-print" aria-label="Worksheet settings">
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">1</span>Title &amp; Due Date</span></h2>
-            <label class="field-label" for="wsTitleInput">Custom worksheet title (optional)</label>
-            <input type="text" id="wsTitleInput" class="form-input" placeholder="Leave blank for curriculum title" />
-            <label class="field-label" for="wsDueDateInput" style="margin-top:6px">Due date (UK: DD/MM/YYYY)</label>
-            <div style="display:flex;gap:6px">
-              <input type="text" id="wsDueDateInput" class="form-input" placeholder="DD/MM/YYYY" inputmode="numeric" />
-              <button type="button" id="wsClearDueBtn" class="btn" hidden>Clear</button>
-            </div>
-          </div>
-
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">2</span>Skill Mix &amp; Scope</span></h2>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Reading" checked /> Reading Comprehension (in English)</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Translation (En→Es)" checked /> Translation (English → Spanish)</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Translation (Es→En)" checked /> Translation (Spanish → English)</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Grammar" checked /> AQA Grammar Gap-Fill</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Writing (90w)" checked /> Structured Writing (90w)</label>
-            <label class="check-row" style="margin-top:4px"><input type="checkbox" id="wsIncludeAllTopics" /> Draw across all 9 AQA topics (Mock Mix)</label>
-            <div style="display:flex;gap:8px;margin-top:6px">
-              <button type="button" id="wsGenerateBtn" class="btn btn-primary" style="flex:1">Build Worksheet</button>
-              <button type="button" id="wsShadowBtn" class="btn">+ Paper B</button>
-            </div>
-          </div>
-
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">3</span>SEND Print Adjustments</span></h2>
-            <p class="hint-text">Applied to the student worksheet only (mark scheme stays standard).</p>
-            <div class="chip-row" id="sendPresetRow">
-              <button type="button" class="chip active" data-send="standard">Standard</button>
-              <button type="button" class="chip" data-send="dyslexia">Dyslexia</button>
-              <button type="button" class="chip" data-send="visual">Visual Stress</button>
-              <button type="button" class="chip" data-send="lowVision">Low Vision</button>
-              <button type="button" class="chip" data-send="focus">Focus / Boxed</button>
-            </div>
-            <label class="field-label" for="sendTintSelect" style="margin-top:6px">Paper tint</label>
-            <select id="sendTintSelect" class="form-select">
-              <option value="none">White (standard)</option>
-              <option value="cream">Cream (dyslexia-friendly)</option>
-              <option value="yellow">Pale yellow</option>
-              <option value="blue">Pale blue</option>
-              <option value="green">Pale green</option>
-            </select>
-            <label class="check-row"><input type="checkbox" id="sendSpacingCheck" /> Wider line &amp; letter spacing</label>
-            <label class="check-row"><input type="checkbox" id="sendBoxedCheck" /> Box each question</label>
-          </div>
-        </aside>
-
-        <div class="main-stage">
-          <div id="wsPinpointBanner" class="pinpoint-banner no-print" hidden>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <span class="pinpoint-badge">Pinpoint Follow-Up</span>
-              <span id="wsPinpointText"></span>
-            </div>
-            <div style="display:flex;gap:8px">
-              <button type="button" id="wsBuildPinpointBtn" class="btn btn-primary">Build Targeted Follow-Up</button>
-              <button type="button" id="wsClearFlagsBtn" class="btn">Clear Flags</button>
-            </div>
-          </div>
-
-          <div class="stage-toolbar no-print">
-            <div class="toolbar-summary">
-              <span id="wsSummaryStats">Loading AQA Spanish pack…</span>
-              <span id="wsNotice" style="color:var(--brand);font-weight:600"></span>
-            </div>
-            <div class="tab-group" role="tablist" aria-label="Worksheet views">
-              <button type="button" class="sub-tab active" data-wsview="both">Worksheet + Mark Scheme</button>
-              <button type="button" class="sub-tab" data-wsview="student">Student Sheet</button>
-              <button type="button" class="sub-tab" data-wsview="ms">Mark Scheme &amp; Models</button>
-              <button type="button" class="sub-tab" data-wsview="board">Classroom Board</button>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-              <div class="tab-group" id="wsPaperVersionGroup" hidden>
-                <button type="button" class="sub-tab active" data-wsver="A">Paper A</button>
-                <button type="button" class="sub-tab" data-wsver="B">Paper B (Shadow)</button>
-              </div>
-              <button type="button" id="wsAddQBtn" class="chip">+ Add Task</button>
-              <button type="button" id="wsUndoBtn" class="chip" disabled>↶ Undo</button>
-            </div>
-          </div>
-
-          <div id="wsBoardView" class="board-stage no-print" hidden></div>
-          <div id="wsPaperSheet" class="paper-sheet"></div>
-          <div id="wsAnswerSheet" class="paper-sheet print-break"></div>
+  <main class="portal-main">
+    <div class="portal-cards">
+      <a class="portal-card" href="teacher.html">
+        <div>
+          <span class="role-pill">For Staff &amp; Classroom Teaching</span>
+          <h2>Teacher Studio</h2>
+          <p>Generate AQA 8692 worksheets, 16:9 retrieval starters, printable speaking packs, and editable Word/PDF assessments mapped to every WHTC pathway.</p>
+          <ul class="portal-features">
+            <li>Multi-skill Worksheets with Shadow Paper B, Lock / Swap / Pinpoint &amp; SEND print modes</li>
+            <li>16:9 4-Quadrant Lesson Starters with previous half-term retrieval &amp; Screenshot View</li>
+            <li>Full Teacher Mark Schemes, Examiner Role-Play Scripts &amp; Grade 5 vs Grade 9 Models</li>
+            <li>One-click Print / PDF &amp; native editable Word (.docx) export</li>
+          </ul>
         </div>
+        <span class="portal-cta">Open Teacher Studio →</span>
+      </a>
+
+      <a class="portal-card student-card" href="student.html">
+        <div>
+          <span class="role-pill student">For Years 7–11 Independent Revision</span>
+          <h2>Student Revision Hub</h2>
+          <p>A distraction-free interactive training space to build verb fluency, master AQA vocabulary traps, practise listening dictation, and upgrade writing to Grade 7–9.</p>
+          <ul class="portal-features">
+            <li>3D Flip Flashcards &amp; AQA Exam-Trap Quizzes (False Friends, Little Words &amp; Synonyms)</li>
+            <li>Verb &amp; Tense Reflex Sprint across all 9 GCSE tenses with instant audio feedback</li>
+            <li>Listening Dictation Trainer (Paper 1B) with accent-aware word-by-word scoring</li>
+            <li>Speaking Practice Simulator (Read Aloud Phonics, Role Play &amp; Photo Card PALMO) + 90w/150w Writing Coach</li>
+          </ul>
+        </div>
+        <span class="portal-cta">Open Student Revision Hub →</span>
+      </a>
+    </div>
+
+    <section class="portal-spec-strip" aria-label="Curriculum coverage summary">
+      <div class="spec-stat">
+        <strong>AQA 8692</strong>
+        <span>2026+ reformed specification (4 × 25% papers)</span>
       </div>
-    </section>
-
-    <!-- ==================== 2. 16:9 LESSON STARTERS ==================== -->
-    <section id="studio-starters" class="studio-view" hidden>
-      <div class="studio-grid">
-        <aside class="sidebar-card starter-sidebar no-print" aria-label="Starter controls">
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">1</span>Lesson Starter Setup</span></h2>
-            <p class="hint-text">Automatically pulls Q1 retrieval from the previous half term in the 2026–27 Curriculum Map.</p>
-            <label class="field-label" for="starterVarSelect">Lesson Rotation</label>
-            <select id="starterVarSelect" class="form-select">
-              <option value="1">Starter 1 (Lesson 1)</option>
-              <option value="2">Starter 2 (Lesson 2)</option>
-              <option value="3">Starter 3 (Lesson 3)</option>
-            </select>
-            <label class="field-label" for="starterLevelSelect" style="margin-top:6px">Class Level</label>
-            <select id="starterLevelSelect" class="form-select">
-              <option value="bottom">Bottom Set · Foundation Scaffold</option>
-              <option value="middle" selected>Middle Set · Core GCSE</option>
-              <option value="top">Top Set · Grade 7–9 Stretch</option>
-            </select>
-            <label class="field-label" for="starterDateInput" style="margin-top:6px">Lesson Date (UK)</label>
-            <input type="text" id="starterDateInput" class="form-input" />
-            <label class="field-label" for="starterLoInput" style="margin-top:6px">Short Learning Objective (L.O.)</label>
-            <input type="text" id="starterLoInput" class="form-input" />
-            <label class="check-row" style="margin-top:4px"><input type="checkbox" id="starterShowLo" checked /> Show L.O. on slide</label>
-          </div>
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">2</span>Actions &amp; Projection</span></h2>
-            <button type="button" id="starterRegenBtn" class="btn btn-primary">↻ Fresh Starter Variation</button>
-            <button type="button" id="starterScreenshotBtn" class="btn btn-olive">Screenshot / Fullscreen View</button>
-            <button type="button" id="starterWordQBtn" class="btn">Download Questions (.docx)</button>
-            <button type="button" id="starterWordABtn" class="btn">Download Q + Answers (.docx)</button>
-          </div>
-        </aside>
-
-        <div class="main-stage">
-          <div class="stage-toolbar starter-toolbar no-print">
-            <div class="tab-group">
-              <button type="button" class="sub-tab active" data-starterview="questions">Questions Only</button>
-              <button type="button" class="sub-tab" data-starterview="answers">Questions + Answers</button>
-            </div>
-            <span class="hint-text" id="starterProvenanceNote"></span>
-          </div>
-          <div id="starterSlide" class="starter-slide-wrap"></div>
-        </div>
+      <div class="spec-stat">
+        <strong>Years 7–11</strong>
+        <span>KS3, GCSE Bridge, Y10 Standard, Y10 Early-Entry &amp; Y11 Higher</span>
       </div>
-    </section>
-
-    <!-- ==================== 3. VERB & TENSE GYM ==================== -->
-    <section id="studio-verbs" class="studio-view" hidden>
-      <div class="studio-grid">
-        <aside class="sidebar-card no-print" aria-label="Verb gym settings">
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">1</span>Active Tenses</span></h2>
-            <p class="hint-text">Pre-selected from your chosen Year &amp; Half Term, or customise freely:</p>
-            <div id="verbTenseList" style="display:flex;flex-direction:column;gap:5px"></div>
-          </div>
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">2</span>Verb Pool</span></h2>
-            <select id="verbGroupSelect" class="form-select">
-              <option value="curriculum">Topic-matched verbs</option>
-              <option value="all">All 30+ AQA core verbs</option>
-              <option value="irregular">High-frequency irregulars only</option>
-              <option value="reflexive">Reflexive verbs only</option>
-            </select>
-            <button type="button" id="verbNextBtn" class="btn btn-primary" style="margin-top:6px">New Drill Prompt</button>
-            <button type="button" id="verbPrintSheetBtn" class="btn">Refresh Printable Grid</button>
-          </div>
-        </aside>
-
-        <div class="main-stage">
-          <div class="stage-toolbar no-print">
-            <div class="tab-group">
-              <button type="button" class="sub-tab active" data-verbmode="conjugate">Conjugation Reflex</button>
-              <button type="button" class="sub-tab" data-verbmode="spot">Spot Time Frame &amp; Person</button>
-              <button type="button" class="sub-tab" data-verbmode="sheet">Printable A4 Verb Sheet</button>
-            </div>
-            <span id="verbScoreBadge" style="font-weight:700;color:var(--olive)">Streak: 0 · Accuracy: —</span>
-          </div>
-          <div id="verbStage"></div>
-        </div>
+      <div class="spec-stat">
+        <strong>9 Topics · 9 Tenses</strong>
+        <span>All 3 AQA Themes &amp; full regular/irregular/subjunctive engine</span>
       </div>
-    </section>
-
-    <!-- ==================== 4. VOCAB & EXAM TRAPS ==================== -->
-    <section id="studio-vocab" class="studio-view" hidden>
-      <div class="studio-grid">
-        <aside class="sidebar-card no-print" aria-label="Vocab & Exam Traps settings">
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">1</span>Choose Vocab Pack</span></h2>
-            <div class="chip-row" id="vocabPackBtns">
-              <button type="button" class="chip active" data-vpack="topic">Current Topic Vocab</button>
-              <button type="button" class="chip" data-vpack="falseFriends">False Friends</button>
-              <button type="button" class="chip" data-vpack="littleWords">Little Words That Flip Meaning</button>
-              <button type="button" class="chip" data-vpack="synonyms">AQA Synonym Traps</button>
-            </div>
-          </div>
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">2</span>Classroom Modes</span></h2>
-            <label class="check-row"><input type="checkbox" id="vocabHideEnglish" /> Hide English (Classroom Quiz Mode)</label>
-            <button type="button" id="vocabPrintableTestBtn" class="btn btn-olive" style="margin-top:4px">Generate Printable Vocab Test</button>
-            <p class="hint-text" id="vocabPinpointCount">0 weak words flagged for Pinpoint revision.</p>
-          </div>
-        </aside>
-
-        <div class="main-stage">
-          <div id="vocabStage"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. SPEAKING & DICTATION (PHASE 2 STUDIO) ==================== -->
-    <section id="studio-speaking" class="studio-view" hidden>
-      <div class="studio-grid">
-        <aside class="sidebar-card no-print" aria-label="Speaking & Dictation controls">
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">1</span>AQA 8692 Task</span></h2>
-            <div class="chip-row" id="speakingTaskBtns">
-              <button type="button" class="chip active" data-stask="readAloud">Read Aloud + Phonics</button>
-              <button type="button" class="chip" data-stask="rolePlay">Role Play Card</button>
-              <button type="button" class="chip" data-stask="photoCard">Photo Card + PALMO</button>
-              <button type="button" class="chip" data-stask="dictation">Listening Dictation Lab</button>
-            </div>
-          </div>
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">2</span>Exam Prep Timer</span></h2>
-            <div class="board-timer" style="justify-content:space-between;width:100%">
-              <span id="speakingTimerReadout">12:00</span>
-              <div style="display:flex;gap:4px">
-                <button type="button" id="spTimerToggle" class="btn" style="padding:4px 10px">Start</button>
-                <button type="button" id="spTimerReset" class="btn" style="padding:4px 10px">Reset</button>
-              </div>
-            </div>
-            <div class="chip-row">
-              <button type="button" class="chip" data-sptimer="120">2 min</button>
-              <button type="button" class="chip active" data-sptimer="720">12 min (AQA Prep)</button>
-              <button type="button" class="chip" data-sptimer="900">15 min</button>
-            </div>
-          </div>
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">3</span>Teacher Aids</span></h2>
-            <label class="check-row"><input type="checkbox" id="spPhonicsToggle" checked /> Highlight Spanish Phonics (SSCs)</label>
-            <label class="check-row"><input type="checkbox" id="spTeacherReveal" /> Reveal Teacher Script &amp; Model Answers</label>
-          </div>
-        </aside>
-
-        <div class="main-stage">
-          <div id="speakingStage" class="paper-sheet"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 6. WRITING & SENTENCE BUILDER (PHASE 2 STUDIO) ==================== -->
-    <section id="studio-writing" class="studio-view" hidden>
-      <div class="studio-grid">
-        <aside class="sidebar-card no-print" aria-label="Writing Studio controls">
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">1</span>Writing Mode</span></h2>
-            <div class="chip-row" id="writingModeBtns">
-              <button type="button" class="chip active" data-wmode="builder">Conti Sentence Builder</button>
-              <button type="button" class="chip" data-wmode="planner">90w / 150w Live Checker</button>
-              <button type="button" class="chip" data-wmode="models">Grade 5 vs Grade 9 Models</button>
-            </div>
-          </div>
-          <div class="panel-section">
-            <h2 class="panel-heading"><span><span class="step-num">2</span>Model Annotations</span></h2>
-            <label class="check-row"><input type="checkbox" id="wrAnnotateToggle" checked /> Colour-code Tenses, Opinions &amp; Higher Structures</label>
-            <p class="hint-text">
-              <span class="ann-past">Past</span> ·
-              <span class="ann-future">Future/Cond.</span> ·
-              <span class="ann-opinion">Opinions</span> ·
-              <span class="ann-higher">Grade 7–9</span>
-            </p>
-          </div>
-        </aside>
-
-        <div class="main-stage">
-          <div id="writingStage" class="paper-sheet"></div>
-        </div>
+      <div class="spec-stat">
+        <strong>Desktop &amp; Phone</strong>
+        <span>Classroom board projection &amp; mobile-ready touch targets</span>
       </div>
     </section>
   </main>
-
-  <button type="button" id="exitScreenshotBtn" class="exit-screenshot-btn no-print" hidden>✕ Close Screenshot View</button>
-
-  <script src="js/curriculum-data.js"></script>
-  <script src="js/spanish-verbs.js"></script>
-  <script src="js/audio-utils.js"></script>
-  <script src="js/docx-export.js"></script>
-  <script src="js/content-bank.js"></script>
-  <script src="js/speaking-writing-bank.js"></script>
-  <script src="js/app.js"></script>
 </body>
 </html>

@@ -19,4 +19,5 @@ jobs:
       - name: Run syntax & automated studio checks
         run: |
           node --check js/app.js
+          node --check js/student-app.js
           node tools/smoke_checks.cjs

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wembley High Spanish — Student Revision Hub (AQA 8692 &amp; KS3)</title>
+  <meta name="description" content="Wembley High Technology College Student Spanish Revision Hub — interactive 3D flashcards, verb reflex sprint, listening dictation, speaking simulator and 90w/150w writing coach." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-top">
+      <a class="brand-group" href="index.html">
+        <span class="wh-crest" aria-hidden="true">W<span>H</span></span>
+        <div>
+          <div class="brand-word">Wembley High <em>Spanish</em> <span class="role-pill student" style="vertical-align:middle;margin-left:6px">Student Hub</span></div>
+          <p class="brand-sub">Independent GCSE (AQA 8692) &amp; KS3 Revision · Achievement for All</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button type="button" id="stuResetProgressBtn" class="btn" title="Reset saved revision progress on this device">Reset Progress</button>
+        <a href="index.html" class="btn btn-olive">Portal</a>
+      </div>
+    </div>
+    <nav class="header-nav" aria-label="Student Revision Modes" role="tablist">
+      <button type="button" class="nav-tab active" data-stutab="flashcards" role="tab" aria-selected="true">Vocab &amp; Trap Flashcards</button>
+      <button type="button" class="nav-tab" data-stutab="verbs" role="tab" aria-selected="false">Verb &amp; Tense Sprint</button>
+      <button type="button" class="nav-tab" data-stutab="dictation" role="tab" aria-selected="false">Listening Dictation</button>
+      <button type="button" class="nav-tab" data-stutab="speaking" role="tab" aria-selected="false">Speaking Simulator</button>
+      <button type="button" class="nav-tab" data-stutab="writing" role="tab" aria-selected="false">Writing Coach (90w / 150w)</button>
+    </nav>
+  </header>
+
+  <section class="curriculum-ribbon" aria-label="Choose your Year and Unit">
+    <div class="curriculum-ribbon-inner">
+      <div class="curriculum-controls">
+        <div class="ribbon-field">
+          <label for="stuTrackSelect">My Year Group</label>
+          <select id="stuTrackSelect"></select>
+        </div>
+        <div class="ribbon-field">
+          <label for="stuHtSelect">Current Half Term</label>
+          <select id="stuHtSelect"></select>
+        </div>
+        <div class="ribbon-field">
+          <label for="stuTopicSelect">Topic to Revise</label>
+          <select id="stuTopicSelect"></select>
+        </div>
+        <div class="ribbon-field" style="min-width:auto">
+          <label>My Tier</label>
+          <div class="tier-toggle" role="group" aria-label="AQA Tier">
+            <button type="button" class="tier-btn" data-stutier="Foundation">Foundation</button>
+            <button type="button" class="tier-btn active" data-stutier="Higher">Higher</button>
+          </div>
+        </div>
+      </div>
+      <div class="curriculum-summary-bar" id="stuCurriculumBar"></div>
+    </div>
+  </section>
+
+  <main class="student-shell">
+    <section class="student-stats-bar" aria-label="Revision progress">
+      <div class="stat-tile">
+        <span class="st-label">Revision XP</span>
+        <span class="st-val crimson" id="stuXpVal">0 XP</span>
+        <div class="progress-track"><div class="progress-fill" id="stuXpBar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-tile">
+        <span class="st-label">Current Streak</span>
+        <span class="st-val" id="stuStreakVal">0</span>
+        <span class="hint-text">Correct answers in a row</span>
+      </div>
+      <div class="stat-tile">
+        <span class="st-label">Words Mastered</span>
+        <span class="st-val" id="stuMasteredVal">0</span>
+        <span class="hint-text">Saved on this device</span>
+      </div>
+      <div class="stat-tile">
+        <span class="st-label">Best Dictation</span>
+        <span class="st-val" id="stuDictBestVal">—</span>
+        <span class="hint-text">Paper 1B accuracy</span>
+      </div>
+    </section>
+
+    <section id="stuStage"></section>
+  </main>
+
+  <script src="js/curriculum-data.js"></script>
+  <script src="js/spanish-verbs.js"></script>
+  <script src="js/audio-utils.js"></script>
+  <script src="js/content-bank.js"></script>
+  <script src="js/speaking-writing-bank.js"></script>
+  <script src="js/student-app.js"></script>
+</body>
+</html>

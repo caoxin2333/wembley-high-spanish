@@ -96,4 +96,13 @@ assert.strictEqual(bytes.readUInt32LE(0), 0x04034b50, 'Valid ZIP local header');
 assert.ok(bytes.toString('utf8').includes('word/document.xml'), 'Contains word/document.xml'); checks++;
 assert.ok(bytes.toString('utf8').includes('¡Hola España!'), 'Preserves UTF-8 Spanish text in OOXML'); checks++;
 
+// 6. Separate Portal, Teacher Studio & Student Hub entry points
+const portalHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const teacherHtml = fs.readFileSync(path.join(root, 'teacher.html'), 'utf8');
+const studentHtml = fs.readFileSync(path.join(root, 'student.html'), 'utf8');
+ok(portalHtml.includes('teacher.html') && portalHtml.includes('student.html'), 'Portal links to both Teacher and Student sites');
+ok(teacherHtml.includes('js/app.js') && teacherHtml.includes('Teacher Studio'), 'Teacher site loads teacher studio');
+ok(studentHtml.includes('js/student-app.js') && studentHtml.includes('Student Hub'), 'Student site loads dedicated student revision hub');
+ok(!studentHtml.includes('spTeacherReveal') && !studentHtml.includes('wsAnswerSheet'), 'Student site does not expose teacher examiner scripts or mark-scheme sheets');
+
 console.log(`PASS: ${checks} automated Wembley High Spanish checks passed.`);
