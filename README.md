@@ -13,3 +13,7 @@ node --check js/app.js
 node --check js/student-app.js
 node tools/smoke_checks.cjs
 ```
+
+## For Maintainers & AI Agents
+- Read [AGENTS.md](AGENTS.md) and the canonical living handoff [AI-AGENT-HANDOFF.md](AI-AGENT-HANDOFF.md) before editing.
+- Update `AI-AGENT-HANDOFF.md` on every material project change so collaborating agents stay in sync.
