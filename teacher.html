@@ -78,11 +78,21 @@
 
           <div class="panel-section">
             <h2 class="panel-heading"><span class="step-num">2</span>Skill Mix &amp; Scope</h2>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Reading" checked /> Reading Comprehension (in English)</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Translation (En→Es)" checked /> Translation (English → Spanish)</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Translation (Es→En)" checked /> Translation (Spanish → English)</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Grammar" checked /> AQA Grammar Gap-Fill</label>
-            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Writing (90w)" checked /> Structured Writing (90w)</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Reading" checked /> Paper 3A: Reading Comprehension</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Listening" checked /> Paper 1A: Listening (+ Audio &amp; Transcript)</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Translation (En→Es)" checked /> Paper 4: Translation (En → Es)</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Translation (Es→En)" checked /> Paper 3B: Translation (Es → En)</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Grammar" checked /> Paper 4: AQA Grammar Focus</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Photo (5 Sentences)" /> Paper 4 F Q1: Photo (5 Sentences)</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Writing (50w)" /> Paper 4 F Q2: 50-Word Writing</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Writing (90w)" checked /> Paper 4 Overlap: 90-Word Writing</label>
+            <label class="check-row"><input type="checkbox" class="ws-skill-check" value="Writing (150w)" /> Paper 4 H Q3: 150-Word Writing</label>
+            <label class="field-label" for="wsCountSelect" style="margin-top:6px">Tasks per worksheet</label>
+            <select id="wsCountSelect" class="form-select">
+              <option value="3">3 tasks (short homework)</option>
+              <option value="4" selected>4 tasks (standard lesson pack)</option>
+              <option value="6">6 tasks (extended mini-mock)</option>
+            </select>
             <label class="check-row" style="margin-top:4px"><input type="checkbox" id="wsIncludeAllTopics" /> Draw across all 9 AQA topics (Mock Mix)</label>
             <div style="display:flex;gap:8px;margin-top:6px">
               <button type="button" id="wsGenerateBtn" class="btn btn-primary" style="flex:1">Build Worksheet</button>
@@ -205,16 +215,17 @@
       <div class="studio-grid">
         <aside class="sidebar-card no-print" aria-label="Verb gym settings">
           <div class="panel-section">
-            <h2 class="panel-heading"><span class="step-num">1</span>Active Tenses</h2>
+            <h2 class="panel-heading"><span class="step-num">1</span>Active Tenses (10 AQA)</h2>
             <p class="hint-text">Pre-selected from your chosen Year &amp; Half Term, or customise freely:</p>
             <div id="verbTenseList" style="display:flex;flex-direction:column;gap:5px"></div>
           </div>
           <div class="panel-section">
-            <h2 class="panel-heading"><span class="step-num">2</span>Verb Pool</h2>
+            <h2 class="panel-heading"><span class="step-num">2</span>Verb Pool (75 Verbs)</h2>
             <select id="verbGroupSelect" class="form-select">
               <option value="curriculum">Topic-matched verbs</option>
-              <option value="all">All 30+ AQA core verbs</option>
+              <option value="all">All 75 AQA 8692 core verbs</option>
               <option value="irregular">High-frequency irregulars only</option>
+              <option value="stem">Stem-changing &amp; -car/-gar/-zar</option>
               <option value="reflexive">Reflexive verbs only</option>
             </select>
             <button type="button" id="verbNextBtn" class="btn btn-primary" style="margin-top:6px">New Drill Prompt</button>
@@ -243,16 +254,32 @@
           <div class="panel-section">
             <h2 class="panel-heading"><span class="step-num">1</span>Choose Vocab Pack</h2>
             <div class="chip-row" id="vocabPackBtns">
-              <button type="button" class="chip active" data-vpack="topic">Current Topic Vocab</button>
-              <button type="button" class="chip" data-vpack="falseFriends">False Friends</button>
-              <button type="button" class="chip" data-vpack="littleWords">Little Words That Flip Meaning</button>
-              <button type="button" class="chip" data-vpack="synonyms">AQA Synonym Traps</button>
+              <button type="button" class="chip active" data-vpack="topic">Current Topic</button>
+              <button type="button" class="chip" data-vpack="general">General AQA Core</button>
+              <button type="button" class="chip" data-vpack="all">All 1,240+ Words</button>
+              <button type="button" class="chip" data-vpack="falseFriends">False Friends (20)</button>
+              <button type="button" class="chip" data-vpack="littleWords">Little Words (20)</button>
+              <button type="button" class="chip" data-vpack="synonyms">Synonym Traps (16)</button>
             </div>
+            <label class="field-label" for="vocabSearchInput" style="margin-top:8px">Search Spanish or English</label>
+            <input type="search" id="vocabSearchInput" class="form-input" placeholder="e.g. reciclar, although, beach…" />
+            <label class="field-label" for="vocabTierSelect" style="margin-top:6px">Tier filter</label>
+            <select id="vocabTierSelect" class="form-select">
+              <option value="all">Foundation + Higher (All)</option>
+              <option value="Foundation">Foundation Only</option>
+              <option value="HigherOnly">Higher Only</option>
+            </select>
           </div>
           <div class="panel-section">
-            <h2 class="panel-heading"><span class="step-num">2</span>Classroom Modes</h2>
+            <h2 class="panel-heading"><span class="step-num">2</span>Classroom Modes &amp; Tests</h2>
             <label class="check-row"><input type="checkbox" id="vocabHideEnglish" /> Hide English (Classroom Quiz Mode)</label>
-            <button type="button" id="vocabPrintableTestBtn" class="btn btn-olive" style="margin-top:4px">Generate Printable Vocab Test</button>
+            <label class="field-label" for="vocabTestLenSelect" style="margin-top:4px">Printable test length</label>
+            <select id="vocabTestLenSelect" class="form-select">
+              <option value="10">10-word quick check</option>
+              <option value="15" selected>15-word weekly test</option>
+              <option value="20">20-word full unit test</option>
+            </select>
+            <button type="button" id="vocabPrintableTestBtn" class="btn btn-olive" style="margin-top:6px">Generate Printable Vocab Test</button>
             <p class="hint-text" id="vocabPinpointCount">0 weak words flagged for Pinpoint revision.</p>
           </div>
         </aside>
@@ -265,12 +292,17 @@
       <div class="studio-grid">
         <aside class="sidebar-card no-print" aria-label="Speaking & Dictation controls">
           <div class="panel-section">
-            <h2 class="panel-heading"><span class="step-num">1</span>AQA 8692 Task</h2>
+            <h2 class="panel-heading"><span class="step-num">1</span>AQA 8692 Task &amp; Set</h2>
             <div class="chip-row" id="speakingTaskBtns">
               <button type="button" class="chip active" data-stask="readAloud">Read Aloud + Phonics</button>
               <button type="button" class="chip" data-stask="rolePlay">Role Play Card</button>
               <button type="button" class="chip" data-stask="photoCard">Photo Card + PALMO</button>
               <button type="button" class="chip" data-stask="dictation">Listening Dictation Lab</button>
+            </div>
+            <label class="field-label" style="margin-top:8px">Speaking Card Set (18 sets total)</label>
+            <div class="chip-row" id="speakingSetBtns">
+              <button type="button" class="chip active" data-spset="1">Set 1 (Core)</button>
+              <button type="button" class="chip" data-spset="2">Set 2 (Higher / Alt)</button>
             </div>
           </div>
           <div class="panel-section">
@@ -303,11 +335,17 @@
       <div class="studio-grid">
         <aside class="sidebar-card no-print" aria-label="Writing Studio controls">
           <div class="panel-section">
-            <h2 class="panel-heading"><span class="step-num">1</span>Writing Mode</h2>
+            <h2 class="panel-heading"><span class="step-num">1</span>Writing Mode &amp; Paper 4 Task</h2>
             <div class="chip-row" id="writingModeBtns">
               <button type="button" class="chip active" data-wmode="builder">Conti Sentence Builder</button>
-              <button type="button" class="chip" data-wmode="planner">90w / 150w Live Checker</button>
+              <button type="button" class="chip" data-wmode="planner">50w / 90w / 150w Live Checker</button>
               <button type="button" class="chip" data-wmode="models">Grade 5 vs Grade 9 Models</button>
+            </div>
+            <label class="field-label" style="margin-top:8px">AQA Paper 4 Target Length</label>
+            <div class="chip-row" id="writingLenBtns">
+              <button type="button" class="chip" data-wrlen="50">50w (F Q2)</button>
+              <button type="button" class="chip active" data-wrlen="90">90w (Overlap)</button>
+              <button type="button" class="chip" data-wrlen="150">150w (H Q3)</button>
             </div>
           </div>
           <div class="panel-section">
@@ -332,6 +370,9 @@
   <script src="js/spanish-verbs.js"></script>
   <script src="js/audio-utils.js"></script>
   <script src="js/docx-export.js"></script>
+  <script src="js/vocab-bank.js"></script>
+  <script src="js/gcse-tasks-extra.js"></script>
+  <script src="js/ks3-bank.js"></script>
   <script src="js/content-bank.js"></script>
   <script src="js/speaking-writing-bank.js"></script>
   <script src="js/app.js"></script>

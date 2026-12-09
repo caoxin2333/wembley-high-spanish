@@ -1123,6 +1123,8 @@ body.screenshot-idle .exit-screenshot-btn:hover { opacity: 1; }
 
 .photo-card-svg { max-width: 440px; width: 100%; border-radius: 12px; border: 1px solid var(--border-strong); overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); }
 .photo-card-svg svg { display: block; width: 100%; height: auto; }
+.ws-photo-embed { max-width: 380px; margin: 10px 0 12px; }
+.ws-audio-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 10px; padding: 10px 12px; background: var(--navy-tint); border: 1px solid var(--border); border-radius: 10px; }
 
 .dict-tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .dict-tok { padding: 5px 9px; border-radius: 7px; font-weight: 600; font-size: 0.9rem; }
@@ -1181,6 +1183,8 @@ body.screenshot-idle .exit-screenshot-btn:hover { opacity: 1; }
   .ribbon-field { flex: 1 1 140px; }
   .portal-hero { padding: 36px 16px 48px; }
   .portal-spec-strip, .student-stats-bar { grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+  .ws-audio-bar .btn { flex: 1 1 auto; }
+  #stuFcSearch { max-width: 100% !important; }
 }
 
 @media print {

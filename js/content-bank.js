@@ -482,177 +482,81 @@ window.SPANISH_BANK = (() => {
     }
   ];
 
-  // Prescribed AQA 8692 high-frequency vocabulary & Exam Traps
-  const VOCAB_PACKS = {
-    identity: [
-      { es: 'llevarse bien / mal', en: 'to get on well / badly', tier: 'Foundation', type: 'verb' },
-      { es: 'pelearse / discutir', en: 'to argue / fight', tier: 'Foundation', type: 'verb' },
-      { es: 'apoyar', en: 'to support', tier: 'Foundation', type: 'verb' },
-      { es: 'el consejo', en: 'advice', tier: 'Foundation', type: 'noun' },
-      { es: 'la confianza', en: 'trust / confidence', tier: 'Higher', type: 'noun' },
-      { es: 'egoísta', en: 'selfish', tier: 'Foundation', type: 'adj' },
-      { es: 'comprensivo/a', en: 'understanding', tier: 'Higher', type: 'adj' },
-      { es: 'casarse', en: 'to get married', tier: 'Foundation', type: 'verb' }
-    ],
-    health: [
-      { es: 'la dieta equilibrada', en: 'balanced diet', tier: 'Foundation', type: 'noun' },
-      { es: 'me duele la cabeza', en: 'my head hurts / headache', tier: 'Foundation', type: 'phrase' },
-      { es: 'mantenerse en forma', en: 'to keep fit', tier: 'Foundation', type: 'verb' },
-      { es: 'dejar de fumar', en: 'to give up smoking', tier: 'Foundation', type: 'phrase' },
-      { es: 'el bienestar', en: 'wellbeing', tier: 'Higher', type: 'noun' },
-      { es: 'evitar el estrés', en: 'to avoid stress', tier: 'Higher', type: 'phrase' },
-      { es: 'acostarse temprano', en: 'to go to bed early', tier: 'Foundation', type: 'verb' },
-      { es: 'perjudicial', en: 'harmful', tier: 'Higher', type: 'adj' }
-    ],
-    education: [
-      { es: 'la asignatura', en: 'school subject', tier: 'Foundation', type: 'noun' },
-      { es: 'aprobar / suspender', en: 'to pass / to fail (an exam)', tier: 'Foundation', type: 'verb' },
-      { es: 'las notas', en: 'grades / marks', tier: 'Foundation', type: 'noun' },
-      { es: 'el aprendizaje', en: 'apprenticeship / learning', tier: 'Higher', type: 'noun' },
-      { es: 'el sueldo', en: 'salary / wage', tier: 'Higher', type: 'noun' },
-      { es: 'las prácticas laborales', en: 'work experience', tier: 'Higher', type: 'noun' },
-      { es: 'exigente', en: 'demanding', tier: 'Higher', type: 'adj' },
-      { es: 'el uniforme obligatorio', en: 'compulsory uniform', tier: 'Foundation', type: 'noun' }
-    ],
-    freetime: [
-      { es: 'suelo + infinitivo', en: 'I usually (do)...', tier: 'Foundation', type: 'phrase' },
-      { es: 'el polideportivo', en: 'sports centre', tier: 'Foundation', type: 'noun' },
-      { es: 'hacer senderismo', en: 'to go hiking', tier: 'Higher', type: 'phrase' },
-      { es: 'apuntarse a un club', en: 'to join a club', tier: 'Higher', type: 'verb' },
-      { es: 'emocionante', en: 'exciting', tier: 'Foundation', type: 'adj' },
-      { es: 'la obra de teatro', en: 'play (theatre)', tier: 'Higher', type: 'noun' },
-      { es: 'quedar con amigos', en: 'to meet up with friends', tier: 'Foundation', type: 'phrase' },
-      { es: 'el pasatiempo', en: 'hobby / pastime', tier: 'Foundation', type: 'noun' }
-    ],
-    festivals: [
-      { es: 'los fuegos artificiales', en: 'fireworks', tier: 'Foundation', type: 'noun' },
-      { es: 'el desfile', en: 'parade', tier: 'Foundation', type: 'noun' },
-      { es: 'las costumbres', en: 'customs / traditions', tier: 'Foundation', type: 'noun' },
-      { es: 'asistir a', en: 'to attend (NOT assist!)', tier: 'Foundation', type: 'verb' },
-      { es: 'los antepasados', en: 'ancestors', tier: 'Higher', type: 'noun' },
-      { es: 'el traje tradicional', en: 'traditional costume', tier: 'Foundation', type: 'noun' },
-      { es: 'inolvidable', en: 'unforgettable', tier: 'Higher', type: 'adj' },
-      { es: 'el ambiente', en: 'atmosphere', tier: 'Foundation', type: 'noun' }
-    ],
-    celebrity: [
-      { es: 'la fama', en: 'fame', tier: 'Foundation', type: 'noun' },
-      { es: 'la privacidad', en: 'privacy', tier: 'Foundation', type: 'noun' },
-      { es: 'el modelo a seguir', en: 'role model', tier: 'Higher', type: 'noun' },
-      { es: 'recaudar fondos', en: 'to raise funds / money', tier: 'Higher', type: 'phrase' },
-      { es: 'la prensa', en: 'the press / media', tier: 'Higher', type: 'noun' },
-      { es: 'el éxito', en: 'success (NOT exit!)', tier: 'Foundation', type: 'noun' },
-      { es: 'la causa benéfica', en: 'charity cause', tier: 'Higher', type: 'noun' },
-      { es: 'influir en', en: 'to influence', tier: 'Higher', type: 'verb' }
-    ],
-    travel: [
-      { es: 'alojarse', en: 'to stay (accommodation)', tier: 'Foundation', type: 'verb' },
-      { es: 'el billete de ida y vuelta', en: 'return ticket', tier: 'Foundation', type: 'noun' },
-      { es: 'perder la maleta', en: 'to lose one’s suitcase', tier: 'Foundation', type: 'phrase' },
-      { es: 'el extranjero', en: 'abroad', tier: 'Foundation', type: 'noun' },
-      { es: 'el paisaje', en: 'landscape / scenery', tier: 'Higher', type: 'noun' },
-      { es: 'quejarse', en: 'to complain', tier: 'Higher', type: 'verb' },
-      { es: 'el vuelo retrasado', en: 'delayed flight', tier: 'Higher', type: 'noun' },
-      { es: 'tomar el sol', en: 'to sunbathe', tier: 'Foundation', type: 'phrase' }
-    ],
-    media: [
-      { es: 'las redes sociales', en: 'social media', tier: 'Foundation', type: 'noun' },
-      { es: 'compartir datos', en: 'to share data', tier: 'Foundation', type: 'phrase' },
-      { es: 'descargar', en: 'to download', tier: 'Foundation', type: 'verb' },
-      { es: 'la pantalla', en: 'screen', tier: 'Foundation', type: 'noun' },
-      { es: 'el ciberacoso', en: 'cyberbullying', tier: 'Higher', type: 'noun' },
-      { es: 'estar enganchado/a', en: 'to be hooked / addicted', tier: 'Higher', type: 'phrase' },
-      { es: 'la contraseña', en: 'password', tier: 'Higher', type: 'noun' },
-      { es: 'en directo', en: 'live (broadcast)', tier: 'Higher', type: 'phrase' }
-    ],
-    environment: [
-      { es: 'la contaminación', en: 'pollution', tier: 'Foundation', type: 'noun' },
-      { es: 'ahorrar energía', en: 'to save energy', tier: 'Foundation', type: 'phrase' },
-      { es: 'el reciclaje', en: 'recycling', tier: 'Foundation', type: 'noun' },
-      { es: 'la basura', en: 'rubbish / litter', tier: 'Foundation', type: 'noun' },
-      { es: 'el cambio climático', en: 'climate change', tier: 'Foundation', type: 'noun' },
-      { es: 'las energías renovables', en: 'renewable energy', tier: 'Higher', type: 'noun' },
-      { es: 'las afueras', en: 'outskirts / suburbs', tier: 'Higher', type: 'noun' },
-      { es: 'el carril bici', en: 'cycle lane', tier: 'Higher', type: 'noun' }
-    ]
-  };
+  const EXTRA_GCSE = (window.SPANISH_GCSE_EXTRA && window.SPANISH_GCSE_EXTRA.EXTRA_QUESTIONS) || [];
+  const KS3_QUESTIONS = (window.SPANISH_KS3_BANK && window.SPANISH_KS3_BANK.KS3_QUESTIONS) || [];
+  const ALL_WORKSHEET_QUESTIONS = [...WORKSHEET_QUESTIONS, ...EXTRA_GCSE, ...KS3_QUESTIONS];
 
-  // Dedicated GCSE Exam-Trap Banks (huge mark-savers in AQA Reading & Listening!)
-  const EXAM_TRAPS = {
-    falseFriends: [
-      { es: 'actualmente', en: 'currently / nowadays', trap: 'NOT "actually" (which is "en realidad")', tier: 'Higher' },
-      { es: 'asistir a', en: 'to attend', trap: 'NOT "to assist" (which is "ayudar")', tier: 'Foundation' },
-      { es: 'el éxito', en: 'success', trap: 'NOT "exit" (which is "la salida")', tier: 'Foundation' },
-      { es: 'soportar', en: 'to put up with / stand', trap: 'NOT "to support" (which is "apoyar")', tier: 'Higher' },
-      { es: 'la librería', en: 'bookshop', trap: 'NOT "library" (which is "la biblioteca")', tier: 'Foundation' },
-      { es: 'largo/a', en: 'long', trap: 'NOT "large" (which is "grande")', tier: 'Foundation' },
-      { es: 'sensible', en: 'sensitive', trap: 'NOT "sensible" (which is "sensato/a")', tier: 'Higher' },
-      { es: 'realizar', en: 'to carry out / achieve', trap: 'NOT "to realise" (which is "darse cuenta")', tier: 'Higher' },
-      { es: 'recordar', en: 'to remember', trap: 'NOT "to record" (which is "grabar")', tier: 'Foundation' },
-      { es: 'la carpeta', en: 'folder', trap: 'NOT "carpet" (which is "la alfombra")', tier: 'Foundation' },
-      { es: 'constipado/a', en: 'having a cold', trap: 'NOT "constipated"!', tier: 'Foundation' },
-      { es: 'introducir', en: 'to insert / put in', trap: 'NOT "introduce a person" (which is "presentar")', tier: 'Higher' }
-    ],
-    littleWords: [
-      { es: 'ya no', en: 'no longer / not anymore', trap: 'Flips a positive-sounding verb into the negative!', tier: 'Foundation' },
-      { es: 'apenas', en: 'hardly / barely', trap: 'Students often miss it and read the sentence as "often".', tier: 'Higher' },
-      { es: 'tampoco', en: 'neither / not either', trap: 'Means agreeing with a NEGATIVE statement.', tier: 'Foundation' },
-      { es: 'jamás', en: 'never ever', trap: 'Stronger version of "nunca".', tier: 'Higher' },
-      { es: 'ni… ni…', en: 'neither… nor…', trap: 'Excludes BOTH options listed!', tier: 'Foundation' },
-      { es: 'sin embargo / no obstante', en: 'however / nevertheless', trap: 'Signals a contrast — the real answer often comes AFTER this.', tier: 'Foundation' },
-      { es: 'aunque', en: 'although / even though', trap: 'Introduces a concession before the main opinion.', tier: 'Foundation' },
-      { es: 'en cambio', en: 'on the other hand', trap: 'Signals a switch in opinion or speaker preference.', tier: 'Higher' },
-      { es: 'desde hace', en: 'for (time period up to now)', trap: 'Uses PRESENT tense in Spanish: "Vivo aquí desde hace 5 años" = I have lived...', tier: 'Higher' },
-      { es: 'acabar de + inf.', en: 'to have just (done)', trap: 'Recent past action expressed with present tense of acabar!', tier: 'Higher' },
-      { es: 'en vez de', en: 'instead of', trap: 'Rejects the noun/verb that follows it.', tier: 'Foundation' },
-      { es: 'casi nunca', en: 'almost never', trap: 'Do not confuse with "casi siempre" (almost always)!', tier: 'Foundation' }
-    ],
-    synonyms: [
-      { es: 'caro / cuesta mucho', en: 'expensive / costs a lot', trap: 'AQA Reading pairs "es caro" with "no es barato" or "cuesta un ojo de la cara".', tier: 'Foundation' },
-      { es: 'gratis / sin pagar', en: 'free / without paying', trap: 'Question says "free"; text says "la entrada no cuesta nada".', tier: 'Foundation' },
-      { es: 'a menudo / con frecuencia', en: 'often / frequently', trap: 'Also paired with "todos los días" or "suelo".', tier: 'Foundation' },
-      { es: 'decepcionante / me decepcionó', en: 'disappointing / disappointed me', trap: 'Text may say "esperaba algo mucho mejor".', tier: 'Higher' },
-      { es: 'agotador / cansado', en: 'exhausting / tiring', trap: 'Often contrasted with "relajante".', tier: 'Higher' },
-      { es: 'ruidoso / hay mucho ruido', en: 'noisy / lots of noise', trap: 'Opposite of "tranquilo" (quiet/peaceful).', tier: 'Foundation' },
-      { es: 'mejorar / ir mejor', en: 'to improve / get better', trap: 'Opposite of "empeorar" (to get worse).', tier: 'Higher' },
-      { es: 'ahorrar dinero / gastar menos', en: 'to save money / spend less', trap: 'Watch "ahorrar" (save) vs "gastar" (spend).', tier: 'Foundation' }
-    ]
-  };
+  // Pull full 1,240+ tiered vocabulary & 56 exam traps from SPANISH_VOCAB_BANK
+  const VB = window.SPANISH_VOCAB_BANK || {};
+  const VOCAB_PACKS = VB.VOCAB_BY_TOPIC || {};
+  const ALL_VOCAB = VB.ALL_VOCAB || [];
+  const EXAM_TRAPS = VB.EXAM_TRAPS || { falseFriends: [], littleWords: [], synonyms: [] };
+  const searchVocab = VB.searchVocab || (() => []);
 
-  // Spot-the-GCSE-Mistake items for 16:9 Lesson Starters (Quadrant 3)
+  // Spot-the-GCSE-Mistake items for 16:9 Lesson Starters (Quadrant 3) — 30 targeted AQA traps across all 9 topics
   const ERROR_SPOTS = [
     { topicIds: ['identity'], wrong: 'Me llevo bien con mi hermana porque es muy trabajador.', fixed: 'Me llevo bien con mi hermana porque es muy trabajadora.', why: 'Adjective agreement: "hermana" is feminine → trabajadora.' },
     { topicIds: ['identity'], wrong: 'Ayer peleé con mi hermano.', fixed: 'Ayer me peleé con mi hermano.', why: '"Pelearse" is reflexive — include "me"!' },
+    { topicIds: ['identity'], wrong: 'Tengo un buen amigo que es muy sensible, siempre toma buenas decisiones.', fixed: 'Tengo un buen amigo que es muy sensato, siempre toma buenas decisiones.', why: 'False friend! "Sensible" = sensitive; "sensato" = sensible.' },
+    { topicIds: ['identity'], wrong: 'En el futuro quiero casarme con un persona amable.', fixed: 'En el futuro quiero casarme con una persona amable.', why: '"Persona" is always feminine ("una persona"), even referring to a man.' },
     { topicIds: ['health'], wrong: 'Me duelen la cabeza mucho.', fixed: 'Me duele mucho la cabeza.', why: 'Singular noun "la cabeza" takes "duele", not "duelen".' },
     { topicIds: ['health'], wrong: 'Es importante que comemos verduras.', fixed: 'Es importante que comamos verduras.', why: 'After "es importante que", use the Present Subjunctive → comamos.' },
+    { topicIds: ['health'], wrong: 'Esta semana he escribido un diario de comida sana.', fixed: 'Esta semana he escrito un diario de comida sana.', why: 'Irregular past participle of escribir is "escrito", not "escribido"!' },
+    { topicIds: ['health'], wrong: 'Debo que beber dos litros de agua todos los días.', fixed: 'Debo beber dos litros de agua todos los días.', why: '"Deber" is followed directly by the infinitive — no "que"!' },
     { topicIds: ['education'], wrong: 'Quiero ser un profesor en el futuro.', fixed: 'Quiero ser profesor en el futuro.', why: 'No article ("un/una") before unmodified professions in Spanish!' },
     { topicIds: ['education'], wrong: 'Me gustan las matemáticas porque es útil.', fixed: 'Me gustan las matemáticas porque son útiles.', why: '"Las matemáticas" is plural → son útiles.' },
+    { topicIds: ['education'], wrong: 'Si saco buenas notas, estudiaré en el universidad.', fixed: 'Si saco buenas notas, estudiaré en la universidad.', why: 'Words ending in -dad are feminine → "la universidad".' },
+    { topicIds: ['education'], wrong: 'El año que viene tendré que hago exámenes.', fixed: 'El año que viene tendré que hacer exámenes.', why: '"Tener que" is always followed by an infinitive (hacer).' },
     { topicIds: ['freetime'], wrong: 'El sábado pasado jugé al fútbol.', fixed: 'El sábado pasado jugué al fútbol.', why: '-gar verbs change g → gu before é in the yo preterite (jugué).' },
     { topicIds: ['freetime'], wrong: 'Suelo voy al cine los viernes.', fixed: 'Suelo ir al cine los viernes.', why: '"Suelo" is followed by an infinitive (ir), not a conjugated verb!' },
+    { topicIds: ['freetime'], wrong: 'Juego la guitarra todos los días en casa.', fixed: 'Toco la guitarra todos los días en casa.', why: 'Use "tocar" for musical instruments ("jugar a" is for sports/games).' },
+    { topicIds: ['freetime'], wrong: 'Ayer vimos una película que era mucho emocionante.', fixed: 'Ayer vimos una película que fue muy emocionante.', why: 'Use "muy" before adjectives (never "mucho") and "fue" for a completed opinion.' },
     { topicIds: ['festivals'], wrong: 'El año pasado asistí a un festival y fue mucho divertido.', fixed: 'El año pasado asistí a un festival y fue muy divertido.', why: 'Use "muy" (very) before adjectives, never "mucho".' },
+    { topicIds: ['festivals'], wrong: 'Me gusta las fiestas tradicionales en España.', fixed: 'Me gustan las fiestas tradicionales en España.', why: 'Plural subject "las fiestas" requires "me gustan"!' },
+    { topicIds: ['festivals'], wrong: 'Celebramos la Navidad en diciembre y comemos mucho comida.', fixed: 'Celebramos la Navidad en diciembre y comemos mucha comida.', why: '"Comida" is feminine → "mucha comida".' },
     { topicIds: ['celebrity'], wrong: 'El bueno de la fama es el dinero.', fixed: 'Lo bueno de la fama es el dinero.', why: '"The good thing" uses the neuter article "lo + adjective" (Lo bueno).' },
+    { topicIds: ['celebrity'], wrong: 'Admiro Carlos Alcaraz porque trabaja duro.', fixed: 'Admiro a Carlos Alcaraz porque trabaja duro.', why: 'Personal "a" is required before a specific person as direct object!' },
+    { topicIds: ['celebrity'], wrong: 'Los famosos tienen mucho éxito pero no tienen privado.', fixed: 'Los famosos tienen mucho éxito pero no tienen privacidad.', why: 'Use the noun "la privacidad" (privacy), not the adjective "privado".' },
     { topicIds: ['travel'], wrong: 'El verano pasado fue a España con mis padres.', fixed: 'El verano pasado fui a España con mis padres.', why: '"I went" is "fui" (yo); "fue" means he/she/it went!' },
+    { topicIds: ['travel'], wrong: 'Nos alojamos en un hotel que era cerca de la playa.', fixed: 'Nos alojamos en un hotel que estaba cerca de la playa.', why: 'Location always uses "estar" (estaba cerca), never "ser"!' },
+    { topicIds: ['travel'], wrong: 'Si tendría más dinero, viajaría a México.', fixed: 'Si tuviera más dinero, viajaría a México.', why: 'Never put Conditional right after "si"! Use Imperfect Subjunctive (si tuviera).' },
     { topicIds: ['media'], wrong: 'Uso mi móvil para hablando con amigos.', fixed: 'Uso mi móvil para hablar con amigos.', why: '"Para" is always followed by an infinitive (para hablar).' },
+    { topicIds: ['media'], wrong: 'Ayer descargé una aplicación nueva.', fixed: 'Ayer descargué una aplicación nueva.', why: '-gar verbs change g → gu before é (descargué).' },
+    { topicIds: ['media'], wrong: 'Las redes sociales son muy útil pero peligroso.', fixed: 'Las redes sociales son muy útiles pero peligrosas.', why: 'Match feminine plural "las redes sociales" → útiles, peligrosas.' },
     { topicIds: ['environment'], wrong: 'Si tengo más dinero, compraría un coche eléctrico.', fixed: 'Si tuviera más dinero, compraría un coche eléctrico.', why: 'Match "si + imperfect subjunctive (tuviera)" with Conditional (compraría).' },
     { topicIds: ['environment'], wrong: 'Hay que reciclamos más plástico.', fixed: 'Hay que reciclar más plástico.', why: '"Hay que" is always followed by an infinitive (reciclar).' }
   ];
 
-  // Grade 4 -> Grade 9 Upgrade Challenges for Lesson Starters (Quadrant 4)
+  // Grade 4 -> Grade 9 Upgrade Challenges for Lesson Starters (Quadrant 4) — 18 challenges (2 per topic)
   const GRADE_UPGRADES = [
     { topicIds: ['identity'], basic: 'Me llevo bien con mi madre porque es simpática.', target: 'Add a contrast ("aunque"), a reflexive, and a justified detail.', model: 'Aunque a veces discutimos por los deberes, normalmente me llevo de maravilla con mi madre porque siempre me apoya y me da buenos consejos.' },
+    { topicIds: ['identity'], basic: 'Un buen amigo es divertido y amable.', target: 'Use a Higher adjective + negative contrast + "es fundamental que + subjunctive".', model: 'Para mí, un buen amigo debe ser comprensivo y digno de confianza; nunca te critica a tus espaldas y es fundamental que sepamos guardar secretos.' },
     { topicIds: ['health'], basic: 'Como fruta y hago deporte porque es sano.', target: 'Add an imperfect contrast ("antes...") + "es importante que + subjunctive".', model: 'Antes comía demasiada comida rápida, pero ahora llevo una dieta equilibrada porque es importante que cuidemos nuestra salud.' },
+    { topicIds: ['health'], basic: 'Duermo bien y bebo agua todos los días.', target: 'Add Perfect tense ("he dejado de...") + mental health detail.', model: 'Este mes he dejado de mirar el móvil en la cama y bebo dos litros de agua diarios, lo cual ha mejorado muchísimo mi sueño y mi bienestar mental.' },
     { topicIds: ['education'], basic: 'Me gusta el español y quiero ir a la universidad.', target: 'Add a "si" clause + simple future/conditional + career justification.', model: 'Me apasiona el español ya que me abre muchas puertas; si saco buenas notas este verano, estudiaré idiomas en la universidad para trabajar en el extranjero.' },
+    { topicIds: ['education'], basic: 'No me gusta el uniforme porque es aburrido.', target: 'Give a balanced "por un lado / por otro lado" view + conditional change.', model: 'Por un lado, el uniforme fomenta la igualdad; por otro lado, es incómodo, así que si fuera director permitiría llevar ropa más práctica.' },
     { topicIds: ['freetime'], basic: 'Juego al fútbol el sábado. Es divertido.', target: 'Use "suelo + inf.", add a past weekend example and a future plan.', model: 'Los sábados suelo jugar al fútbol con mi equipo; ayer ganamos un partido emocionante y la semana que viene vamos a entrenar aún más duro.' },
+    { topicIds: ['freetime'], basic: 'Veo películas en casa con mi familia.', target: 'Compare cinema vs home + add a Higher opinion phrase.', model: 'Aunque ver series en casa resulta más barato, prefiero ir al cine porque la pantalla gigante y el sonido hacen que la experiencia valga la pena.' },
     { topicIds: ['festivals'], basic: 'Fui a Valencia. Me gustó la fiesta.', target: 'Add cultural detail, a contrast ("sin embargo"), and a conditional wish.', model: 'El año pasado asistí a Las Fallas en Valencia; me fascinaron los desfiles coloridos, sin embargo había demasiado ruido. Me encantaría volver algún día.' },
+    { topicIds: ['festivals'], basic: 'En México celebran el Día de los Muertos con flores.', target: 'Use "no solo... sino también" + cultural appreciation.', model: 'El Día de los Muertos no solo es una fiesta llena de música y flores, sino también una costumbre conmovedora para honrar a los antepasados.' },
     { topicIds: ['celebrity'], basic: 'Los famosos tienen dinero pero no tienen privacidad.', target: 'Use "lo bueno / lo peor es que" + conditional opinion.', model: 'Lo bueno de la fama es que los famosos pueden apoyar causas benéficas, pero lo peor es la falta de privacidad; por eso nunca me gustaría ser famoso.' },
+    { topicIds: ['celebrity'], basic: 'Admiro a un deportista famoso porque trabaja duro.', target: 'Add Perfect tense + "si fuera famoso/a..." conditional.', model: 'Admiro a Carlos Alcaraz porque ha triunfado siendo humilde; si yo fuera famoso, usaría mi influencia para recaudar fondos para colegios locales.' },
     { topicIds: ['travel'], basic: 'Fui a España en avión. El hotel era bueno.', target: 'Combine preterite + imperfect + a Higher "si" clause.', model: 'El verano pasado viajé a Málaga en avión y el hotel era estupendo, aunque perdí mi maleta; si tuviera más dinero, viajaría a Sudamérica.' },
+    { topicIds: ['travel'], basic: 'Me gusta la playa porque hace sol.', target: 'Contrast past childhood preference vs now + sustainable tourism.', model: 'Cuando era niño solo quería tomar el sol en la playa, pero hoy en día prefiero el turismo sostenible para explorar la naturaleza y la gastronomía local.' },
     { topicIds: ['media'], basic: 'Uso mi móvil todos los días para ver vídeos.', target: 'Give a balanced "por un lado / por otro lado" argument + danger.', model: 'Por un lado, uso mi móvil a diario para escuchar pódcasts y estudiar; por otro lado, es peligroso compartir datos personales en las redes sociales.' },
-    { topicIds: ['environment'], basic: 'Reciclo en casa para ayudar al planeta.', target: 'Add an impersonal structure + "si" clause or subjunctive.', model: 'En casa ya reciclo el plástico y voy en autobús, pero es imprescindible que todos ahorremos energía si queremos frenar el cambio climático.' }
+    { topicIds: ['media'], basic: 'Las redes sociales son malas para los jóvenes.', target: 'Add recent past action ("dejé de...") + consequence ("desde entonces...").', model: 'El mes pasado dejé de usar aplicaciones adictivas antes de acostarme; desde entonces me concentro mejor en clase y hablo más cara a cara.' },
+    { topicIds: ['environment'], basic: 'Reciclo en casa para ayudar al planeta.', target: 'Add an impersonal structure + "si" clause or subjunctive.', model: 'En casa ya reciclo el plástico y voy en autobús, pero es imprescindible que todos ahorremos energía si queremos frenar el cambio climático.' },
+    { topicIds: ['environment'], basic: 'En mi barrio hay mucha contaminación y basura.', target: 'Combine past eco-action + "si + imperfect subjunctive + conditional".', model: 'El sábado pasado recogimos basura en el parque local; si el ayuntamiento construyera más carriles bici, habría menos atascos y aire más limpio.' }
   ];
 
   return Object.freeze({
-    WORKSHEET_QUESTIONS,
+    WORKSHEET_QUESTIONS: ALL_WORKSHEET_QUESTIONS,
+    GCSE_QUESTIONS: [...WORKSHEET_QUESTIONS, ...EXTRA_GCSE],
+    KS3_QUESTIONS,
     VOCAB_PACKS,
+    ALL_VOCAB,
     EXAM_TRAPS,
+    searchVocab,
     ERROR_SPOTS,
     GRADE_UPGRADES
   });

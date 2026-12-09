@@ -45,6 +45,7 @@
     wsView: 'both',
     wsVersion: 'A',
     wsHasShadow: false,
+    wsCount: 4,
     wsQuestions: [],
     wsLockedIds: [],
     wsFlaggedIds: [],
@@ -71,11 +72,16 @@
     verbFeedback: null,
     // Vocab
     vocabPack: 'topic',
+    vocabSearch: '',
+    vocabTierFilter: 'all',
+    vocabShowAllCards: false,
+    vocabTestLen: 15,
     vocabHideEnglish: false,
     vocabFlagged: [],
     vocabShowTest: false,
     // Speaking & Dictation
     speakingTask: 'readAloud',
+    spSet: 1,
     spPhonics: true,
     spTeacherReveal: false,
     spDictIdx: 0,
@@ -87,6 +93,7 @@
     spTimerHandle: null,
     // Writing & Sentence Builder
     writingMode: 'builder',
+    wrTargetLen: 90,
     wrAnnotate: true,
     wrPickedChunks: [],
     wrDraft: ''
@@ -161,20 +168,37 @@
     return [...document.querySelectorAll('.ws-skill-check:checked')].map(el => el.value);
   }
 
+  function isKs3Track() {
+    return state.trackId === 'y7' || state.trackId === 'y8';
+  }
+
   function wsPool() {
     const skills = selectedWsSkills();
     const allTopics = $('wsIncludeAllTopics')?.checked;
     const htTopics = new Set([...currentHT().topicIds, state.topicId]);
-    let pool = BANK.WORKSHEET_QUESTIONS.filter(q => (!skills.length || skills.includes(q.skill)));
-    if (!allTopics) {
-      const topicMatch = pool.filter(q => htTopics.has(q.topicId));
-      if (topicMatch.length >= 2) pool = topicMatch;
-      else {
-        const rest = pool.filter(q => !htTopics.has(q.topicId));
-        pool = [...topicMatch, ...rest];
-      }
-    }
-    return pool;
+    const ks3 = isKs3Track();
+
+    let candidates = BANK.WORKSHEET_QUESTIONS.filter(q => {
+      if (skills.length && !skills.includes(q.skill)) return false;
+      // KS3 Year 7/8 protection: never pull Higher-tier GCSE tasks into KS3 packs
+      if (ks3 && q.tier === 'Higher') return false;
+      // GCSE tier protection: exclude KS3-tagged Y7/Y8 tasks from GCSE packs unless mock-mix fallback needed
+      if (!ks3 && q.ks3Track) return false;
+      return true;
+    });
+
+    // Score & prioritise by exact KS3 HT match, topic match, and tier match
+    const scored = candidates.map(q => {
+      let score = 0;
+      if (ks3 && q.ks3Track === state.trackId && q.ks3Ht === state.ht) score += 100;
+      else if (ks3 && q.ks3Track === state.trackId) score += 40;
+      if (!allTopics && q.topicId === state.topicId) score += 30;
+      else if (!allTopics && htTopics.has(q.topicId)) score += 18;
+      if (q.tier === state.tier) score += 12;
+      return { q, score };
+    });
+    scored.sort((a, b) => b.score - a.score);
+    return scored.map(x => x.q);
   }
 
   function pushWsUndo(label) {
@@ -193,14 +217,26 @@
   function buildWorksheet(keepLocks = true) {
     if (state.wsQuestions.length) pushWsUndo('rebuild worksheet');
     const pool = wsPool();
-    const targetCount = 4;
+    const targetCount = Number(state.wsCount) || 4;
     const locked = keepLocks ? state.wsQuestions.filter(q => state.wsLockedIds.includes(q.id)) : [];
     const chosen = [...locked];
+    // Prefer distinct skills first for a balanced multi-skill AQA sheet
+    const usedSkills = new Set(chosen.map(c => c.skill));
+    for (const q of pool) {
+      if (chosen.length >= targetCount) break;
+      if (!chosen.some(c => c.id === q.id) && !usedSkills.has(q.skill)) {
+        chosen.push(q);
+        usedSkills.add(q.skill);
+      }
+    }
     for (const q of pool) {
       if (chosen.length >= targetCount) break;
       if (!chosen.some(c => c.id === q.id)) chosen.push(q);
     }
-    for (const q of BANK.WORKSHEET_QUESTIONS) {
+    const fallbackPool = isKs3Track()
+      ? BANK.WORKSHEET_QUESTIONS.filter(q => q.tier === 'Foundation')
+      : BANK.WORKSHEET_QUESTIONS.filter(q => !q.ks3Track);
+    for (const q of fallbackPool) {
       if (chosen.length >= targetCount) break;
       if (!chosen.some(c => c.id === q.id)) chosen.push(q);
     }
@@ -216,7 +252,8 @@
       return {
         ...q,
         prompt: q.shadowB.prompt || q.prompt,
-        stimulus: q.shadowB.stimulus,
+        stimulus: q.shadowB.stimulus !== undefined ? q.shadowB.stimulus : q.stimulus,
+        audioScript: q.shadowB.audioScript || q.audioScript,
         subQuestions: q.shadowB.subQuestions ?? q.subQuestions,
         markScheme: q.shadowB.markScheme,
         modelAnswer: q.shadowB.modelAnswer
@@ -241,7 +278,7 @@
     const customTitle = state.wsTitle.trim();
     const title = customTitle || `${track.label} Spanish — HT${ht.ht}: ${ht.title}`;
     const dueLine = state.wsDueDate.trim() ? `<p class="sheet-due-date"><b>Due Date:</b> ${esc(formatUkDueDate(state.wsDueDate))}</p>` : '';
-    const verLabel = state.wsHasShadow ? (state.wsVersion === 'B' ? 'PAPER B (SHADOW)' : 'PAPER A') : 'AQA 8692 PRACTICE PACK';
+    const verLabel = state.wsHasShadow ? (state.wsVersion === 'B' ? 'PAPER B (SHADOW)' : 'PAPER A') : (isKs3Track() ? 'KS3 TENSE-STRICT PACK' : 'AQA 8692 PRACTICE PACK');
 
     $('wsSummaryStats').textContent = `${qs.length} tasks · ${totalMarks} marks · ${state.tier} Tier${state.wsHasShadow ? ' · Paper A + Paper B (Shadow)' : ''}`;
     $('wsPaperVersionGroup').hidden = !state.wsHasShadow;
@@ -259,7 +296,7 @@
     applySendClasses(sheetEl);
     sheetEl.innerHTML = `
       <div class="sheet-header">
-        <p class="sheet-kicker">AQA GCSE Spanish (8692) · ${esc(state.tier)} · ${esc(verLabel)}</p>
+        <p class="sheet-kicker">${isKs3Track() ? 'WHTC KS3 Spanish' : 'AQA GCSE Spanish (8692)'} · ${esc(state.tier)} · ${esc(verLabel)}</p>
         <h2 class="sheet-title">${esc(title)}</h2>
         ${dueLine}
         <div class="sheet-meta-row">
@@ -272,12 +309,24 @@
         const locked = state.wsLockedIds.includes(orig.id);
         const flagged = state.wsFlaggedIds.includes(orig.id);
         const tp = CUR.getTopic(orig.topicId);
+        const photoHtml = q.photoTopicId && STUDIOS.PHOTO_SVGS[q.photoTopicId]
+          ? `<div class="photo-card-svg ws-photo-embed">${STUDIOS.PHOTO_SVGS[q.photoTopicId]}</div>`
+          : '';
+        const audioHtml = q.audioScript
+          ? `<div class="ws-audio-bar no-print">
+               <button type="button" class="btn btn-primary" data-ws-audio="${idx}" data-ws-rate="0.94">🔊 Play Listening Audio</button>
+               <button type="button" class="btn btn-olive" data-ws-audio="${idx}" data-ws-rate="0.74">🔊 Slow (0.75×)</button>
+               <button type="button" class="btn" data-ws-stop="1">■ Stop</button>
+               <span class="hint-text">Transcript appears on Teacher Mark Scheme below</span>
+             </div>`
+          : '';
         return `
           <article class="q-card">
             <div class="q-actions-bar no-print">
               <div class="q-badges">
                 <span class="q-badge skill">${esc(q.skill)}</span>
                 <span class="q-badge ${q.tier === 'Higher' ? 'tier-higher' : ''}">${esc(q.tier)}</span>
+                ${orig.ks3Track ? `<span class="q-badge">${esc(orig.ks3Track.toUpperCase())} HT${orig.ks3Ht}</span>` : ''}
                 <span class="q-badge">${esc(tp.name)}</span>
                 <span class="q-badge">${q.marks} marks</span>
               </div>
@@ -295,6 +344,8 @@
               <div class="q-body">
                 <h3>${esc(q.title)}</h3>
                 <p style="margin:0 0 6px;white-space:pre-line">${esc(q.prompt)}</p>
+                ${photoHtml}
+                ${audioHtml}
                 <div class="q-stimulus">${esc(q.stimulus)}</div>
                 ${q.subQuestions && q.subQuestions.length
                   ? `<ol class="q-sublist" type="a">${q.subQuestions.map(sq => `<li>${esc(sq)}<div class="answer-line"></div></li>`).join('')}</ol>`
@@ -311,7 +362,7 @@
     const ansEl = $('wsAnswerSheet');
     ansEl.innerHTML = `
       <div class="sheet-header">
-        <p class="sheet-kicker">Teacher Mark Scheme &amp; Model Answers · ${esc(verLabel)}</p>
+        <p class="sheet-kicker">Teacher Mark Scheme, Transcripts &amp; Model Answers · ${esc(verLabel)}</p>
         <h2 class="sheet-title">${esc(title)} — Solutions</h2>
         ${dueLine}
       </div>
@@ -323,6 +374,7 @@
               <span class="q-num">${idx + 1}</span>
               <div class="q-body">
                 <h3>${esc(q.title)} (${q.marks} marks)</h3>
+                ${q.audioScript ? `<div class="q-stimulus" style="margin:6px 0 10px"><strong>Teacher Listening Transcript:</strong> ${esc(q.audioScript)}</div>` : ''}
                 <ul style="margin:6px 0 10px;padding-left:18px">
                   ${q.markScheme.map(line => `<li style="margin-bottom:4px">${esc(line)}</li>`).join('')}
                 </ul>
@@ -341,13 +393,18 @@
     ansEl.hidden = isBoard || state.wsView === 'student';
     if (isBoard) renderWorksheetBoard();
 
-    // Wire per-question actions
+    // Wire per-question actions & audio
     sheetEl.querySelectorAll('[data-ws-up]').forEach(b => b.addEventListener('click', () => moveWsTask(Number(b.dataset.wsUp), -1)));
     sheetEl.querySelectorAll('[data-ws-down]').forEach(b => b.addEventListener('click', () => moveWsTask(Number(b.dataset.wsDown), 1)));
     sheetEl.querySelectorAll('[data-ws-lock]').forEach(b => b.addEventListener('click', () => toggleWsLock(b.dataset.wsLock)));
     sheetEl.querySelectorAll('[data-ws-flag]').forEach(b => b.addEventListener('click', () => toggleWsFlag(b.dataset.wsFlag)));
     sheetEl.querySelectorAll('[data-ws-swap]').forEach(b => b.addEventListener('click', () => swapWsTask(Number(b.dataset.wsSwap))));
     sheetEl.querySelectorAll('[data-ws-del]').forEach(b => b.addEventListener('click', () => removeWsTask(Number(b.dataset.wsDel))));
+    sheetEl.querySelectorAll('[data-ws-audio]').forEach(b => b.addEventListener('click', () => {
+      const q = activeVariantOf(qs[Number(b.dataset.wsAudio)]);
+      if (q && q.audioScript) AUDIO.speak(q.audioScript, { rate: Number(b.dataset.wsRate) || 0.94 });
+    }));
+    sheetEl.querySelectorAll('[data-ws-stop]').forEach(b => b.addEventListener('click', () => AUDIO.stop()));
   }
 
   function renderWorksheetBoard() {
@@ -356,19 +413,23 @@
     state.wsBoardIdx = Math.max(0, Math.min(state.wsBoardIdx, qs.length - 1));
     const q = activeVariantOf(qs[state.wsBoardIdx]);
     const pills = qs.map((_, i) => `<button type="button" class="chip ${i === state.wsBoardIdx ? 'brand-active' : ''}" data-board-jump="${i}">Task ${i + 1}</button>`).join('');
+    const photoHtml = q.photoTopicId && STUDIOS.PHOTO_SVGS[q.photoTopicId]
+      ? `<div class="photo-card-svg ws-photo-embed" style="margin:12px 0">${STUDIOS.PHOTO_SVGS[q.photoTopicId]}</div>`
+      : '';
     $('wsBoardView').innerHTML = `
       <div class="board-top">
         <div class="chip-row">${pills}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn" id="boardPrevBtn" ${state.wsBoardIdx === 0 ? 'disabled' : ''}>← Previous</button>
           <button type="button" class="btn" id="boardNextBtn" ${state.wsBoardIdx === qs.length - 1 ? 'disabled' : ''}>Next →</button>
-          <button type="button" class="btn btn-olive" id="boardSpeakBtn">🔊 Read Spanish Text</button>
+          <button type="button" class="btn btn-olive" id="boardSpeakBtn">🔊 ${q.audioScript ? 'Play Listening Audio' : 'Read Spanish Text'}</button>
         </div>
       </div>
       <div style="font-size:1.12rem">
         <p class="sheet-kicker">Classroom Walkthrough · Task ${state.wsBoardIdx + 1} of ${qs.length} · ${esc(q.skill)} (${q.marks} marks)</p>
         <h2 class="sheet-title" style="margin-bottom:10px">${esc(q.title)}</h2>
         <p style="white-space:pre-line;font-weight:600">${esc(q.prompt)}</p>
+        ${photoHtml}
         <div class="q-stimulus" style="font-size:1.18rem;padding:16px 20px">${esc(q.stimulus)}</div>
         ${q.subQuestions && q.subQuestions.length ? `<ol class="q-sublist" type="a" style="font-size:1.08rem">${q.subQuestions.map(sq => `<li>${esc(sq)}</li>`).join('')}</ol>` : ''}
       </div>
@@ -376,13 +437,13 @@
         <button type="button" class="btn btn-primary" id="boardRevealStepBtn">${state.wsBoardReveal === 0 ? 'Reveal Mark Scheme' : state.wsBoardReveal === 1 ? 'Reveal Full Model Answer' : 'All Steps Shown'}</button>
         <button type="button" class="btn" id="boardHideBtn">Hide Answers</button>
       </div>
-      ${state.wsBoardReveal >= 1 ? `<div style="margin-top:12px;padding:14px;background:var(--surface);border-radius:10px"><strong>Examiner Mark Scheme:</strong><ul>${q.markScheme.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+      ${state.wsBoardReveal >= 1 ? `<div style="margin-top:12px;padding:14px;background:var(--surface);border-radius:10px">${q.audioScript ? `<p style="margin:0 0 8px"><strong>Transcript:</strong> ${esc(q.audioScript)}</p>` : ''}<strong>Examiner Mark Scheme:</strong><ul>${q.markScheme.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
       ${state.wsBoardReveal >= 2 ? `<div class="quad-answer" style="margin-top:10px;padding:14px;white-space:pre-line;font-size:1.02rem"><strong>Model Answer:</strong>\n${esc(q.modelAnswer)}</div>` : ''}
     `;
     $('wsBoardView').querySelectorAll('[data-board-jump]').forEach(b => b.addEventListener('click', () => { state.wsBoardIdx = Number(b.dataset.boardJump); state.wsBoardReveal = 0; renderWorksheetBoard(); }));
     $('boardPrevBtn')?.addEventListener('click', () => { state.wsBoardIdx--; state.wsBoardReveal = 0; renderWorksheetBoard(); });
     $('boardNextBtn')?.addEventListener('click', () => { state.wsBoardIdx++; state.wsBoardReveal = 0; renderWorksheetBoard(); });
-    $('boardSpeakBtn')?.addEventListener('click', () => AUDIO.speak(q.stimulus, { rate: 0.92 }));
+    $('boardSpeakBtn')?.addEventListener('click', () => AUDIO.speak(q.audioScript || q.stimulus, { rate: 0.92 }));
     $('boardRevealStepBtn')?.addEventListener('click', () => { state.wsBoardReveal = Math.min(2, state.wsBoardReveal + 1); renderWorksheetBoard(); });
     $('boardHideBtn')?.addEventListener('click', () => { state.wsBoardReveal = 0; renderWorksheetBoard(); });
   }
@@ -411,10 +472,12 @@
   function swapWsTask(idx) {
     const current = state.wsQuestions[idx];
     const usedIds = new Set(state.wsQuestions.map(q => q.id));
-    const replacement = BANK.WORKSHEET_QUESTIONS.find(q => !usedIds.has(q.id) && q.topicId === current.topicId)
-      || BANK.WORKSHEET_QUESTIONS.find(q => !usedIds.has(q.id) && q.skill === current.skill)
+    const pool = wsPool();
+    const replacement = pool.find(q => !usedIds.has(q.id) && q.topicId === current.topicId)
+      || pool.find(q => !usedIds.has(q.id) && q.skill === current.skill)
+      || pool.find(q => !usedIds.has(q.id))
       || BANK.WORKSHEET_QUESTIONS.find(q => !usedIds.has(q.id));
-    if (!replacement) { $('wsNotice').textContent = 'All sample tasks are already in this pack.'; return; }
+    if (!replacement) { $('wsNotice').textContent = 'All matching tasks are already in this pack.'; return; }
     pushWsUndo('swap task');
     state.wsQuestions[idx] = replacement;
     $('wsNotice').textContent = `Swapped Task ${idx + 1} with "${replacement.title}".`;
@@ -551,6 +614,7 @@
 
   function filteredVerbPool() {
     if (state.verbGroup === 'irregular') return VERBS.VERBS.filter(v => v.group === 'irregular');
+    if (state.verbGroup === 'stem') return VERBS.VERBS.filter(v => v.group === 'stem');
     if (state.verbGroup === 'reflexive') return VERBS.VERBS.filter(v => v.reflexive);
     if (state.verbGroup === 'curriculum') return VERBS.verbsForTopics([...currentHT().topicIds, state.topicId]);
     return VERBS.VERBS;
@@ -690,14 +754,27 @@
 
   // ==================== 4. VOCAB & EXAM TRAPS ====================
   function activeVocabItems() {
-    if (state.vocabPack === 'topic') return BANK.VOCAB_PACKS[state.topicId] || BANK.VOCAB_PACKS.identity;
-    return BANK.EXAM_TRAPS[state.vocabPack] || BANK.EXAM_TRAPS.falseFriends;
+    let base;
+    if (state.vocabPack === 'topic') base = BANK.VOCAB_PACKS[state.topicId] || BANK.VOCAB_PACKS.identity || [];
+    else if (state.vocabPack === 'general') base = BANK.VOCAB_PACKS.general || [];
+    else if (state.vocabPack === 'all') base = BANK.ALL_VOCAB || [];
+    else base = BANK.EXAM_TRAPS[state.vocabPack] || BANK.EXAM_TRAPS.falseFriends || [];
+
+    const q = state.vocabSearch.trim().toLowerCase();
+    return base.filter(it => {
+      if (state.vocabTierFilter === 'Foundation' && it.tier !== 'Foundation') return false;
+      if (state.vocabTierFilter === 'HigherOnly' && it.tier !== 'Higher') return false;
+      if (q && !it.es.toLowerCase().includes(q) && !it.en.toLowerCase().includes(q) && !(it.trap || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
   }
 
   function renderVocabStudio() {
     const items = activeVocabItems();
     const packTitles = {
       topic: `AQA 8692 Topic Vocabulary — ${currentTopic().name}`,
+      general: 'AQA 8692 General High-Frequency Core (Time, Connectives, Numbers, Weather & Verbs)',
+      all: `Complete AQA 8692 Vocabulary Bank (${BANK.ALL_VOCAB.length} Verified Items)`,
       falseFriends: 'AQA Exam Trap Pack — Spanish False Friends',
       littleWords: 'AQA Exam Trap Pack — Little Words That Flip Meaning',
       synonyms: 'AQA Exam Trap Pack — Reading & Listening Synonym Pairs'
@@ -705,22 +782,24 @@
     $('vocabPinpointCount').textContent = `${state.vocabFlagged.length} weak ${state.vocabFlagged.length === 1 ? 'word' : 'words'} flagged for Pinpoint revision.`;
 
     if (state.vocabShowTest) {
+      const testLen = Math.max(5, Number(state.vocabTestLen) || 15);
+      const testItems = items.slice(0, testLen);
       $('vocabStage').innerHTML = `
         <div class="paper-sheet">
           <div class="sheet-header">
-            <p class="sheet-kicker">Printable Low-Stakes Vocab Test · AQA 8692</p>
+            <p class="sheet-kicker">Printable Low-Stakes Vocab Test · AQA 8692 (${testItems.length} words)</p>
             <h2 class="sheet-title">${esc(packTitles[state.vocabPack])}</h2>
           </div>
-          <div class="no-print" style="margin-bottom:12px">
+          <div class="no-print" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn" id="vocabBackToCardsBtn">← Back to Interactive Cards</button>
           </div>
           <table class="clean-table">
             <thead><tr><th>#</th><th>Spanish</th><th>English Meaning (Student Answer)</th></tr></thead>
-            <tbody>${items.map((it, i) => `<tr><td>${i + 1}</td><td><strong>${esc(it.es)}</strong></td><td></td></tr>`).join('')}</tbody>
+            <tbody>${testItems.map((it, i) => `<tr><td>${i + 1}</td><td><strong>${esc(it.es)}</strong> <small style="color:var(--muted)">(${esc(it.tier[0])})</small></td><td></td></tr>`).join('')}</tbody>
           </table>
           <details class="no-print" style="margin-top:14px">
-            <summary style="cursor:pointer;font-weight:700;color:var(--olive)">Teacher Mark Scheme</summary>
-            <ol style="margin-top:8px">${items.map(it => `<li><strong>${esc(it.es)}</strong> = ${esc(it.en)}${it.trap ? ` <em>(${esc(it.trap)})</em>` : ''}</li>`).join('')}</ol>
+            <summary style="cursor:pointer;font-weight:700;color:var(--olive)">Teacher Mark Scheme (${testItems.length} marks)</summary>
+            <ol style="margin-top:8px">${testItems.map(it => `<li><strong>${esc(it.es)}</strong> = ${esc(it.en)}${it.trap ? ` <em>(${esc(it.trap)})</em>` : ''}</li>`).join('')}</ol>
           </details>
         </div>
       `;
@@ -728,45 +807,57 @@
       return;
     }
 
+    const cap = state.vocabShowAllCards ? items.length : 60;
+    const shown = items.slice(0, cap);
     $('vocabStage').innerHTML = `
       <div class="paper-sheet">
         <div class="sheet-header">
-          <p class="sheet-kicker">AQA Prescribed Lexis &amp; Exam-Trap Trainer</p>
+          <p class="sheet-kicker">AQA Prescribed Lexis &amp; Exam-Trap Trainer · Showing ${shown.length} of ${items.length} matching items</p>
           <h2 class="sheet-title">${esc(packTitles[state.vocabPack])}</h2>
         </div>
-        <div class="vocab-grid">
-          ${items.map((it, i) => {
-            const flagged = state.vocabFlagged.includes(it.es);
-            return `
-              <div class="vocab-card ${it.trap ? 'is-trap' : ''}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                  <span class="q-badge ${it.tier === 'Higher' ? 'tier-higher' : ''}">${esc(it.tier)}</span>
-                  <div style="display:flex;gap:4px">
-                    <button type="button" class="q-act-btn" data-v-say="${i}" aria-label="Pronounce ${esc(it.es)}">🔊</button>
-                    <button type="button" class="q-act-btn" data-v-flag="${esc(it.es)}" aria-pressed="${flagged}">⚑</button>
+        ${!shown.length ? `<p class="hint-text">No vocabulary matched "<strong>${esc(state.vocabSearch)}</strong>" under the current tier filter. Try clearing your search or switching to "All 1,240+ Words".</p>` : `
+          <div class="vocab-grid">
+            ${shown.map((it, i) => {
+              const flagged = state.vocabFlagged.includes(it.es);
+              return `
+                <div class="vocab-card ${it.trap ? 'is-trap' : ''}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                    <span class="q-badge ${it.tier === 'Higher' ? 'tier-higher' : ''}">${esc(it.tier)}${it.type ? ` · ${esc(it.type)}` : ''}</span>
+                    <div style="display:flex;gap:4px">
+                      <button type="button" class="q-act-btn" data-v-say="${i}" aria-label="Pronounce ${esc(it.es)}">🔊</button>
+                      <button type="button" class="q-act-btn" data-v-flag="${esc(it.es)}" aria-pressed="${flagged}">⚑</button>
+                    </div>
                   </div>
+                  <div class="vocab-es">${esc(it.es)}</div>
+                  <div class="vocab-en">${state.vocabHideEnglish ? '<em style="color:var(--muted)">Hidden (quiz mode)</em>' : esc(it.en)}</div>
+                  ${it.trap ? `<div class="vocab-trap-note">⚠ ${esc(it.trap)}</div>` : ''}
                 </div>
-                <div class="vocab-es">${esc(it.es)}</div>
-                <div class="vocab-en">${state.vocabHideEnglish ? '<em style="color:var(--muted)">Hidden (quiz mode)</em>' : esc(it.en)}</div>
-                ${it.trap ? `<div class="vocab-trap-note">⚠ ${esc(it.trap)}</div>` : ''}
-              </div>
-            `;
-          }).join('')}
-        </div>
+              `;
+            }).join('')}
+          </div>
+          ${items.length > shown.length ? `<div class="no-print" style="margin-top:16px;text-align:center"><button type="button" class="btn btn-olive" id="vocabShowAllBtn">Show all ${items.length} matching words</button></div>` : ''}
+        `}
       </div>
     `;
-    $('vocabStage').querySelectorAll('[data-v-say]').forEach(b => b.addEventListener('click', () => AUDIO.speak(items[Number(b.dataset.vSay)].es, { rate: 0.88 })));
+    $('vocabStage').querySelectorAll('[data-v-say]').forEach(b => b.addEventListener('click', () => AUDIO.speak(shown[Number(b.dataset.vSay)].es, { rate: 0.88 })));
     $('vocabStage').querySelectorAll('[data-v-flag]').forEach(b => b.addEventListener('click', () => {
       const w = b.dataset.vFlag;
       state.vocabFlagged = state.vocabFlagged.includes(w) ? state.vocabFlagged.filter(x => x !== w) : [...state.vocabFlagged, w];
       renderVocabStudio();
     }));
+    $('vocabShowAllBtn')?.addEventListener('click', () => { state.vocabShowAllCards = true; renderVocabStudio(); });
   }
 
   // ==================== 5. SPEAKING & DICTATION ====================
+  function currentSpeakingCard(topicId) {
+    const bank = state.spSet === 2 && STUDIOS.SPEAKING_CARDS_SET2 ? STUDIOS.SPEAKING_CARDS_SET2 : STUDIOS.SPEAKING_CARDS;
+    return bank[topicId] || bank.identity;
+  }
+
   function renderSpeakingStudio() {
     const topic = currentTopic();
-    const card = STUDIOS.SPEAKING_CARDS[topic.id] || STUDIOS.SPEAKING_CARDS.identity;
+    const card = currentSpeakingCard(topic.id);
+    const setLabel = state.spSet === 2 ? 'Set 2 (Higher / Alt)' : 'Set 1 (Core)';
     const stage = $('speakingStage');
 
     if (state.speakingTask === 'readAloud') {
@@ -775,7 +866,7 @@
       const legend = ra.phonicsFocus.map(k => CUR.PHONICS_GUIDE[k]).filter(Boolean);
       stage.innerHTML = `
         <div class="sheet-header">
-          <p class="sheet-kicker">AQA 8692 Paper 2 · Task 1: Read Aloud &amp; Follow-Up</p>
+          <p class="sheet-kicker">AQA 8692 Paper 2 · Task 1: Read Aloud &amp; Follow-Up · ${esc(setLabel)}</p>
           <h2 class="sheet-title">${esc(topic.name)}</h2>
         </div>
         <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
@@ -975,18 +1066,19 @@
 
     if (state.writingMode === 'planner') {
       const ev = evaluateWritingDraft(state.wrDraft);
-      const targetWords = state.tier === 'Higher' ? 150 : 90;
+      const targetWords = Number(state.wrTargetLen) || (state.tier === 'Higher' ? 150 : 90);
+      const promptText = targetWords === 50 ? (wm.prompt50 || wm.prompt90) : targetWords === 150 ? (wm.prompt150 || wm.prompt90) : wm.prompt90;
       stage.innerHTML = `
         <div class="sheet-header">
-          <p class="sheet-kicker">AQA Paper 4 Writing Planner &amp; Deterministic Rubric Checker (${targetWords} words)</p>
+          <p class="sheet-kicker">AQA Paper 4 Writing Planner &amp; Deterministic Rubric Checker (~${targetWords} words)</p>
           <h2 class="sheet-title">${esc(topic.name)}</h2>
         </div>
-        <div class="q-stimulus">${esc(wm.prompt90)}</div>
+        <div class="q-stimulus">${esc(promptText)}</div>
         <label class="field-label" for="wrDraftArea">Draft your Spanish response below (instant AQA checklist updates live):</label>
         <textarea id="wrDraftArea" class="form-textarea" style="min-height:150px" placeholder="Empieza a escribir aquí en español…">${esc(state.wrDraft)}</textarea>
         ${accentBarHTML('wrDraftArea')}
         <div class="rubric-grid">
-          <div class="rubric-pill ${ev.words >= (targetWords - 15) ? 'met' : ''}">Word count: ${ev.words} / ~${targetWords}</div>
+          <div class="rubric-pill ${ev.words >= Math.max(35, targetWords - 15) ? 'met' : ''}">Word count: ${ev.words} / ~${targetWords}</div>
           <div class="rubric-pill ${ev.hasPresent ? 'met' : ''}">${ev.hasPresent ? '✓' : '○'} Present Time Frame</div>
           <div class="rubric-pill ${ev.hasPast ? 'met' : ''}">${ev.hasPast ? '✓' : '○'} Past Time Frame</div>
           <div class="rubric-pill ${ev.hasFuture ? 'met' : ''}">${ev.hasFuture ? '✓' : '○'} Future / Conditional</div>
@@ -1049,15 +1141,17 @@
       });
       if (includeAnswers) {
         sections.push({
-          heading: 'Teacher Mark Scheme & Model Answers',
+          heading: 'Teacher Mark Scheme, Transcripts & Model Answers',
           pageBreak: true,
           paragraphs: state.wsQuestions.flatMap((orig, idx) => {
             const q = activeVariantOf(orig);
-            return [
-              { text: `Task ${idx + 1}: ${q.title}`, style: { bold: true, size: 22, color: '881730', spaceBefore: 120, spaceAfter: 40 } },
-              ...q.markScheme.map(m => `• ${m}`),
-              { text: `Model Answer:\n${q.modelAnswer}`, style: { italic: true, size: 20, color: '032D5A', spaceAfter: 100 } }
+            const items = [
+              { text: `Task ${idx + 1}: ${q.title}`, style: { bold: true, size: 22, color: '881730', spaceBefore: 120, spaceAfter: 40 } }
             ];
+            if (q.audioScript) items.push({ text: `Listening Transcript: ${q.audioScript}`, style: { italic: true, size: 20, color: '334155', spaceAfter: 50 } });
+            items.push(...q.markScheme.map(m => `• ${m}`));
+            items.push({ text: `Model Answer:\n${q.modelAnswer}`, style: { italic: true, size: 20, color: '032D5A', spaceAfter: 100 } });
+            return items;
           })
         });
       }
@@ -1110,28 +1204,30 @@
     }
 
     if (state.studio === 'vocab') {
-      const items = activeVocabItems();
+      const testLen = Math.max(5, Number(state.vocabTestLen) || 15);
+      const items = activeVocabItems().slice(0, testLen);
       const rows = [['Spanish', 'English Meaning', 'Exam Note / Tier'], ...items.map(it => [it.es, '', it.tier])];
       const key = [['Spanish', 'English Meaning', 'Exam Trap Note'], ...items.map(it => [it.es, it.en, it.trap || it.tier])];
       DOCX.exportSections({
-        title: `AQA Spanish Vocab & Exam Traps — ${topic.name}`,
+        title: `AQA Spanish Vocab & Exam Traps — ${topic.name} (${items.length} words)`,
         subtitle: `${track.label} · HT${ht.ht}`,
         sections: [{ heading: 'Student Vocab Test', tableRows: rows }, { heading: 'Teacher Mark Scheme', pageBreak: true, tableRows: key }],
-        filename: `Wembley-High-Spanish-Vocab-${topic.id}.docx`
+        filename: `Wembley-High-Spanish-Vocab-${topic.id}-${items.length}w.docx`
       });
       return;
     }
 
     if (state.studio === 'speaking') {
-      const card = STUDIOS.SPEAKING_CARDS[topic.id] || STUDIOS.SPEAKING_CARDS.identity;
+      const card = currentSpeakingCard(topic.id);
+      const setLabel = state.spSet === 2 ? 'Set 2 (Higher / Alt)' : 'Set 1 (Core)';
       DOCX.exportSections({
-        title: `AQA 8692 Speaking Pack — ${topic.name}`,
+        title: `AQA 8692 Speaking Pack (${setLabel}) — ${topic.name}`,
         subtitle: `${track.label} · HT${ht.ht} · ${state.tier} Tier`,
         sections: [
           { heading: 'Task 1: Read Aloud & Follow-Up', paragraphs: [card.readAloud.text, ...card.readAloud.followUp.map((f, i) => `${i + 1}. ${f.q}\n   Model (${state.tier}): ${state.tier === 'Higher' ? f.hModel : f.fModel}`)] },
           { heading: 'Task 2: Role Play (Candidate Card + Teacher Script)', pageBreak: true, paragraphs: [card.rolePlay.setting, ...card.rolePlay.candidateBullets.map((b, i) => `${i + 1}. ${b}`), '--- Teacher Script ---', ...card.rolePlay.teacherScript.map((t, i) => `${i + 1}. ${t}  [Model: ${card.rolePlay.modelResponses[i]}]`)] }
         ],
-        filename: `Wembley-High-Spanish-Speaking-${topic.id}.docx`
+        filename: `Wembley-High-Spanish-Speaking-${topic.id}-set${state.spSet}.docx`
       });
       return;
     }
@@ -1243,6 +1339,7 @@
     document.querySelectorAll('.tier-btn').forEach(b => b.addEventListener('click', () => {
       state.tier = b.dataset.tier;
       document.querySelectorAll('.tier-btn').forEach(x => x.classList.toggle('active', x === b));
+      buildWorksheet(true);
       renderActiveStudio();
     }));
 
@@ -1254,6 +1351,7 @@
       renderWorksheetStudio();
     });
     $('wsClearDueBtn').addEventListener('click', () => { state.wsDueDate = ''; $('wsDueDateInput').value = ''; $('wsClearDueBtn').hidden = true; renderWorksheetStudio(); });
+    $('wsCountSelect')?.addEventListener('change', e => { state.wsCount = Number(e.target.value) || 4; buildWorksheet(true); });
     $('wsGenerateBtn').addEventListener('click', () => buildWorksheet(true));
     $('wsShadowBtn').addEventListener('click', () => {
       state.wsHasShadow = true;
@@ -1274,7 +1372,8 @@
     }));
     $('wsAddQBtn').addEventListener('click', () => {
       const used = new Set(state.wsQuestions.map(q => q.id));
-      const next = BANK.WORKSHEET_QUESTIONS.find(q => !used.has(q.id));
+      const pool = wsPool();
+      const next = pool.find(q => !used.has(q.id)) || BANK.WORKSHEET_QUESTIONS.find(q => !used.has(q.id));
       if (!next) { $('wsNotice').textContent = 'All available tasks are already on the paper.'; return; }
       pushWsUndo('add task');
       state.wsQuestions.push(next);
@@ -1359,9 +1458,13 @@
     document.querySelectorAll('[data-vpack]').forEach(b => b.addEventListener('click', () => {
       state.vocabPack = b.dataset.vpack;
       state.vocabShowTest = false;
+      state.vocabShowAllCards = false;
       document.querySelectorAll('[data-vpack]').forEach(x => x.classList.toggle('active', x === b));
       renderVocabStudio();
     }));
+    $('vocabSearchInput')?.addEventListener('input', e => { state.vocabSearch = e.target.value; state.vocabShowAllCards = false; renderVocabStudio(); });
+    $('vocabTierSelect')?.addEventListener('change', e => { state.vocabTierFilter = e.target.value; state.vocabShowAllCards = false; renderVocabStudio(); });
+    $('vocabTestLenSelect')?.addEventListener('change', e => { state.vocabTestLen = Number(e.target.value) || 15; if (state.vocabShowTest) renderVocabStudio(); });
     $('vocabHideEnglish').addEventListener('change', e => { state.vocabHideEnglish = e.target.checked; renderVocabStudio(); });
     $('vocabPrintableTestBtn').addEventListener('click', () => { state.vocabShowTest = !state.vocabShowTest; renderVocabStudio(); });
 
@@ -1370,6 +1473,12 @@
       AUDIO.stop();
       state.speakingTask = b.dataset.stask;
       document.querySelectorAll('[data-stask]').forEach(x => x.classList.toggle('active', x === b));
+      renderSpeakingStudio();
+    }));
+    document.querySelectorAll('[data-spset]').forEach(b => b.addEventListener('click', () => {
+      AUDIO.stop();
+      state.spSet = Number(b.dataset.spset) || 1;
+      document.querySelectorAll('[data-spset]').forEach(x => x.classList.toggle('active', x === b));
       renderSpeakingStudio();
     }));
     $('spPhonicsToggle').addEventListener('change', e => { state.spPhonics = e.target.checked; renderSpeakingStudio(); });
@@ -1411,6 +1520,15 @@
     document.querySelectorAll('[data-wmode]').forEach(b => b.addEventListener('click', () => {
       state.writingMode = b.dataset.wmode;
       document.querySelectorAll('[data-wmode]').forEach(x => x.classList.toggle('active', x === b));
+      renderWritingStudio();
+    }));
+    document.querySelectorAll('[data-wrlen]').forEach(b => b.addEventListener('click', () => {
+      state.wrTargetLen = Number(b.dataset.wrlen) || 90;
+      document.querySelectorAll('[data-wrlen]').forEach(x => x.classList.toggle('active', x === b));
+      if (state.writingMode !== 'planner') {
+        state.writingMode = 'planner';
+        document.querySelectorAll('[data-wmode]').forEach(x => x.classList.toggle('active', x.dataset.wmode === 'planner'));
+      }
       renderWritingStudio();
     }));
     $('wrAnnotateToggle').addEventListener('change', e => { state.wrAnnotate = e.target.checked; renderWritingStudio(); });

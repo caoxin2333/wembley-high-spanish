@@ -43,21 +43,26 @@
     // Flashcards & Quiz
     fcPack: 'topic',
     fcMode: 'flip', // 'flip' | 'quiz'
+    fcSearch: '',
+    fcUnmasteredOnly: false,
     fcIndex: 0,
     fcFlipped: false,
     quizFb: null,
     // Verbs
     verbMode: 'conjugate', // 'conjugate' | 'spot'
+    verbGroup: 'curriculum', // 'curriculum' | 'all' | 'irregular' | 'stem' | 'reflexive'
     verbTenses: ['present', 'preterite', 'conditional'],
     verbPrompt: null,
     verbFb: null,
     // Dictation
     dictIdx: 0,
+    dictTierFilter: 'all', // 'all' | 'Foundation' | 'Higher'
     dictAttempt: '',
     dictResult: null,
     dictShowHint: false,
     // Speaking
     spTask: 'readAloud', // 'readAloud' | 'rolePlay' | 'photoCard'
+    spSet: 1,
     spPhonics: true,
     spShowHints: false,
     spTimerSec: 720,
@@ -65,6 +70,7 @@
     spTimerHandle: null,
     // Writing
     wrMode: 'planner', // 'planner' | 'builder' | 'models'
+    wrTargetLen: 90,
     wrDraft: '',
     wrPicked: [],
     wrAnnotate: true
@@ -146,20 +152,30 @@
 
   // ==================== 1. VOCAB & EXAM-TRAP FLASHCARDS ====================
   function activeVocabList() {
-    if (state.fcPack === 'topic') return BANK.VOCAB_PACKS[state.topicId] || BANK.VOCAB_PACKS.identity;
-    return BANK.EXAM_TRAPS[state.fcPack] || BANK.EXAM_TRAPS.falseFriends;
+    let base;
+    if (state.fcPack === 'topic') base = BANK.VOCAB_PACKS[state.topicId] || BANK.VOCAB_PACKS.identity || [];
+    else if (state.fcPack === 'general') base = BANK.VOCAB_PACKS.general || [];
+    else if (state.fcPack === 'all') base = BANK.ALL_VOCAB || [];
+    else base = BANK.EXAM_TRAPS[state.fcPack] || BANK.EXAM_TRAPS.falseFriends || [];
+
+    const q = state.fcSearch.trim().toLowerCase();
+    return base.filter(v => {
+      if (state.tier === 'Foundation' && v.tier === 'Higher') return false;
+      if (state.fcUnmasteredOnly && state.prog.mastered.includes(v.es)) return false;
+      if (q && !v.es.toLowerCase().includes(q) && !v.en.toLowerCase().includes(q)) return false;
+      return true;
+    });
   }
 
   function renderFlashcards() {
     const list = activeVocabList();
-    state.fcIndex = ((state.fcIndex % list.length) + list.length) % list.length;
-    const card = list[state.fcIndex];
-    const isMastered = state.prog.mastered.includes(card.es);
 
     const headerControls = `
-      <div class="stage-toolbar" style="margin-bottom:16px">
+      <div class="stage-toolbar" style="margin-bottom:12px">
         <div class="chip-row">
           <button type="button" class="chip ${state.fcPack === 'topic' ? 'active' : ''}" data-fcp="topic">Current Topic</button>
+          <button type="button" class="chip ${state.fcPack === 'general' ? 'active' : ''}" data-fcp="general">General Core</button>
+          <button type="button" class="chip ${state.fcPack === 'all' ? 'active' : ''}" data-fcp="all">All AQA (${BANK.ALL_VOCAB.length})</button>
           <button type="button" class="chip ${state.fcPack === 'falseFriends' ? 'active' : ''}" data-fcp="falseFriends">False Friends</button>
           <button type="button" class="chip ${state.fcPack === 'littleWords' ? 'active' : ''}" data-fcp="littleWords">Little Words</button>
           <button type="button" class="chip ${state.fcPack === 'synonyms' ? 'active' : ''}" data-fcp="synonyms">Synonym Traps</button>
@@ -169,10 +185,33 @@
           <button type="button" class="sub-tab ${state.fcMode === 'quiz' ? 'active' : ''}" data-fcm="quiz">Quick Quiz</button>
         </div>
       </div>
+      <div class="stage-toolbar" style="margin-bottom:16px">
+        <input type="search" id="stuFcSearch" class="form-input" style="max-width:280px" placeholder="Search Spanish or English word…" value="${esc(state.fcSearch)}" />
+        <label class="check-row"><input type="checkbox" id="stuFcUnmastered" ${state.fcUnmasteredOnly ? 'checked' : ''} /> Still Learning Only</label>
+        <span class="hint-text"><strong>${list.length}</strong> ${list.length === 1 ? 'card' : 'cards'} in deck (${esc(state.tier)} tier)</span>
+      </div>
     `;
 
+    if (!list.length) {
+      $('stuStage').innerHTML = headerControls + `
+        <div class="drill-card" style="text-align:center">
+          <p style="font-weight:700;margin-bottom:8px">No cards match your current filter.</p>
+          <p class="hint-text" style="margin-bottom:14px">Either you have mastered every word in this deck (¡enhorabuena!) or your search has no matches.</p>
+          <button type="button" class="btn btn-primary" id="fcResetFilterBtn">Reset Filters</button>
+        </div>
+      `;
+      wireFcControls();
+      $('fcResetFilterBtn')?.addEventListener('click', () => { state.fcSearch = ''; state.fcUnmasteredOnly = false; renderFlashcards(); });
+      return;
+    }
+
+    state.fcIndex = ((state.fcIndex % list.length) + list.length) % list.length;
+    const card = list[state.fcIndex];
+    const isMastered = state.prog.mastered.includes(card.es);
+
     if (state.fcMode === 'quiz') {
-      const distractors = list.filter(x => x.es !== card.es).sort(() => Math.random() - 0.5).slice(0, 3);
+      const distPool = list.length >= 4 ? list : BANK.ALL_VOCAB;
+      const distractors = distPool.filter(x => x.es !== card.es).sort(() => Math.random() - 0.5).slice(0, 3);
       const choices = [card, ...distractors].sort(() => Math.random() - 0.5);
       $('stuStage').innerHTML = headerControls + `
         <div class="drill-card">
@@ -219,7 +258,7 @@
         <div class="flashcard-scene ${state.fcFlipped ? 'is-flipped' : ''}" id="fcScene" role="button" tabindex="0" aria-label="Flip flashcard">
           <div class="flashcard-inner">
             <div class="flashcard-face flashcard-front">
-              <span class="q-badge ${card.tier === 'Higher' ? 'tier-higher' : ''}">${esc(card.tier)}</span>
+              <span class="q-badge ${card.tier === 'Higher' ? 'tier-higher' : ''}">${esc(card.tier)}${card.type ? ` · ${esc(card.type)}` : ''}</span>
               <div class="fc-word">${esc(card.es)}</div>
               <button type="button" class="btn" id="fcSayFront">🔊 Listen in Spanish</button>
               <span class="hint-text">Tap card to reveal English meaning</span>
@@ -262,11 +301,28 @@
   function wireFcControls() {
     $('stuStage').querySelectorAll('[data-fcp]').forEach(b => b.addEventListener('click', () => { state.fcPack = b.dataset.fcp; state.fcIndex = 0; state.fcFlipped = false; state.quizFb = null; renderFlashcards(); }));
     $('stuStage').querySelectorAll('[data-fcm]').forEach(b => b.addEventListener('click', () => { state.fcMode = b.dataset.fcm; state.quizFb = null; renderFlashcards(); }));
+    $('stuFcSearch')?.addEventListener('input', e => {
+      state.fcSearch = e.target.value;
+      state.fcIndex = 0;
+      const pos = e.target.selectionStart;
+      renderFlashcards();
+      const inp = $('stuFcSearch');
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    });
+    $('stuFcUnmastered')?.addEventListener('change', e => { state.fcUnmasteredOnly = e.target.checked; state.fcIndex = 0; renderFlashcards(); });
   }
 
   // ==================== 2. VERB & TENSE SPRINT ====================
+  function studentVerbPool() {
+    if (state.verbGroup === 'all') return VERBS.VERBS;
+    if (state.verbGroup === 'irregular') return VERBS.VERBS.filter(v => v.group === 'irregular');
+    if (state.verbGroup === 'stem') return VERBS.VERBS.filter(v => v.group === 'stem');
+    if (state.verbGroup === 'reflexive') return VERBS.VERBS.filter(v => v.reflexive);
+    return VERBS.verbsForTopics([...curHT().topicIds, state.topicId]);
+  }
+
   function nextVerb() {
-    const pool = VERBS.verbsForTopics([...curHT().topicIds, state.topicId]);
+    const pool = studentVerbPool();
     const verb = pool[Math.floor(Math.random() * pool.length)] || VERBS.VERBS[0];
     const allowed = state.verbTenses.filter(t => !verb.allowedTenses || verb.allowedTenses.includes(t));
     const tense = allowed[Math.floor(Math.random() * allowed.length)] || 'present';
@@ -287,7 +343,16 @@
           <button type="button" class="sub-tab ${state.verbMode === 'conjugate' ? 'active' : ''}" data-svm="conjugate">Type Conjugation</button>
           <button type="button" class="sub-tab ${state.verbMode === 'spot' ? 'active' : ''}" data-svm="spot">Spot the Time Frame</button>
         </div>
-        <button type="button" class="btn btn-olive" id="svNextBtn">New Verb →</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="stuVerbGroup" class="form-select" style="width:auto;min-width:170px" aria-label="Verb practice group">
+            <option value="curriculum" ${state.verbGroup === 'curriculum' ? 'selected' : ''}>Unit Verbs</option>
+            <option value="all" ${state.verbGroup === 'all' ? 'selected' : ''}>All 75 AQA Verbs</option>
+            <option value="irregular" ${state.verbGroup === 'irregular' ? 'selected' : ''}>Irregulars Only</option>
+            <option value="stem" ${state.verbGroup === 'stem' ? 'selected' : ''}>Stem-Changing</option>
+            <option value="reflexive" ${state.verbGroup === 'reflexive' ? 'selected' : ''}>Reflexive Verbs</option>
+          </select>
+          <button type="button" class="btn btn-olive" id="svNextBtn">New Verb →</button>
+        </div>
       </div>
     `;
 
@@ -364,18 +429,29 @@
 
   function wireVerbTop() {
     $('stuStage').querySelectorAll('[data-svm]').forEach(b => b.addEventListener('click', () => { state.verbMode = b.dataset.svm; state.verbFb = null; renderVerbs(); }));
+    $('stuVerbGroup')?.addEventListener('change', e => { state.verbGroup = e.target.value; nextVerb(); });
     $('svNextBtn')?.addEventListener('click', nextVerb);
   }
 
   // ==================== 3. LISTENING DICTATION TRAINER ====================
   function renderDictation() {
-    const list = STUDIOS.DICTATIONS[state.topicId] || STUDIOS.DICTATIONS.identity;
-    state.dictIdx = state.dictIdx % list.length;
-    const item = list[state.dictIdx];
+    const rawList = STUDIOS.DICTATIONS[state.topicId] || STUDIOS.DICTATIONS.identity;
+    const list = state.dictTierFilter === 'all' ? rawList : rawList.filter(d => d.tier === state.dictTierFilter);
+    const activeList = list.length ? list : rawList;
+    state.dictIdx = state.dictIdx % activeList.length;
+    const item = activeList[state.dictIdx];
     $('stuStage').innerHTML = `
+      <div class="stage-toolbar" style="margin-bottom:14px">
+        <div class="chip-row">
+          <button type="button" class="chip ${state.dictTierFilter === 'all' ? 'active' : ''}" data-dtf="all">All (${rawList.length})</button>
+          <button type="button" class="chip ${state.dictTierFilter === 'Foundation' ? 'active' : ''}" data-dtf="Foundation">Foundation (${rawList.filter(x => x.tier === 'Foundation').length})</button>
+          <button type="button" class="chip ${state.dictTierFilter === 'Higher' ? 'active' : ''}" data-dtf="Higher">Higher (${rawList.filter(x => x.tier === 'Higher').length})</button>
+        </div>
+        <span class="hint-text">72 AQA 8692 exam-style dictations across all 9 units</span>
+      </div>
       <div class="drill-card">
         <p class="sheet-kicker">AQA 8692 Paper 1 Section B · Listening Dictation Trainer</p>
-        <h2 class="sheet-title" style="margin-bottom:8px">${esc(curTopic().name)} — Sentence ${state.dictIdx + 1} of ${list.length} (${esc(item.tier)})</h2>
+        <h2 class="sheet-title" style="margin-bottom:8px">${esc(curTopic().name)} — Sentence ${state.dictIdx + 1} of ${activeList.length} (${esc(item.tier)})</h2>
         <p class="hint-text" style="margin-bottom:14px">Listen twice just like the real AQA exam, then type the exact Spanish sentence. Phonics focus: <strong>${esc(item.phonics)}</strong>.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
           <button type="button" class="btn btn-primary" id="sdExamPlay">🔊 Play Exam Dictation (×2)</button>
@@ -399,9 +475,10 @@
       </div>
     `;
     wireAccents($('stuStage'));
+    $('stuStage').querySelectorAll('[data-dtf]').forEach(b => b.addEventListener('click', () => { state.dictTierFilter = b.dataset.dtf; state.dictIdx = 0; state.dictAttempt = ''; state.dictResult = null; renderDictation(); }));
     $('sdExamPlay')?.addEventListener('click', () => AUDIO.playExamDictation(item.es, { onStatus: m => { if ($('sdStatus')) $('sdStatus').textContent = m; } }));
     $('sdSlowPlay')?.addEventListener('click', () => AUDIO.speak(item.es, { rate: 0.74 }));
-    $('sdNextBtn')?.addEventListener('click', () => { state.dictIdx = (state.dictIdx + 1) % list.length; state.dictAttempt = ''; state.dictResult = null; state.dictShowHint = false; renderDictation(); });
+    $('sdNextBtn')?.addEventListener('click', () => { state.dictIdx = (state.dictIdx + 1) % activeList.length; state.dictAttempt = ''; state.dictResult = null; state.dictShowHint = false; renderDictation(); });
     $('sdInput')?.addEventListener('input', e => { state.dictAttempt = e.target.value; });
     $('sdRevealBtn')?.addEventListener('click', () => { state.dictShowHint = !state.dictShowHint; renderDictation(); });
     $('sdCheckBtn')?.addEventListener('click', () => {
@@ -415,7 +492,9 @@
   // ==================== 4. SPEAKING SIMULATOR (STUDENT-SAFE) ====================
   function renderSpeaking() {
     const topic = curTopic();
-    const card = STUDIOS.SPEAKING_CARDS[topic.id] || STUDIOS.SPEAKING_CARDS.identity;
+    const bank = state.spSet === 2 && STUDIOS.SPEAKING_CARDS_SET2 ? STUDIOS.SPEAKING_CARDS_SET2 : STUDIOS.SPEAKING_CARDS;
+    const card = bank[topic.id] || bank.identity;
+    const setLabel = state.spSet === 2 ? 'Set 2 (Higher / Alt)' : 'Set 1 (Core)';
     const mmss = `${String(Math.floor(state.spTimerSec / 60)).padStart(2, '0')}:${String(state.spTimerSec % 60).padStart(2, '0')}`;
 
     const top = `
@@ -425,10 +504,16 @@
           <button type="button" class="chip ${state.spTask === 'rolePlay' ? 'active' : ''}" data-stsp="rolePlay">Role Play Practice</button>
           <button type="button" class="chip ${state.spTask === 'photoCard' ? 'active' : ''}" data-stsp="photoCard">Photo Card + PALMO</button>
         </div>
-        <div class="board-timer">
-          <span>Prep Timer: <span id="stuSpTimer">${mmss}</span></span>
-          <button type="button" class="btn" style="padding:4px 10px" id="stuSpTog">${state.spTimerRun ? 'Pause' : 'Start'}</button>
-          <button type="button" class="btn" style="padding:4px 10px" id="stuSpRes">Reset</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div class="tab-group">
+            <button type="button" class="sub-tab ${state.spSet === 1 ? 'active' : ''}" data-stset="1">Set 1</button>
+            <button type="button" class="sub-tab ${state.spSet === 2 ? 'active' : ''}" data-stset="2">Set 2</button>
+          </div>
+          <div class="board-timer">
+            <span>Prep Timer: <span id="stuSpTimer">${mmss}</span></span>
+            <button type="button" class="btn" style="padding:4px 10px" id="stuSpTog">${state.spTimerRun ? 'Pause' : 'Start'}</button>
+            <button type="button" class="btn" style="padding:4px 10px" id="stuSpRes">Reset</button>
+          </div>
         </div>
       </div>
     `;
@@ -438,7 +523,7 @@
       const ra = card.readAloud;
       const legend = ra.phonicsFocus.map(k => CUR.PHONICS_GUIDE[k]).filter(Boolean);
       body = `
-        <p class="sheet-kicker">AQA Paper 2 · Read Aloud Practice</p>
+        <p class="sheet-kicker">AQA Paper 2 · Read Aloud Practice · ${esc(setLabel)}</p>
         <h2 class="sheet-title">${esc(topic.name)}</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
           <button type="button" class="btn btn-primary" id="sspNorm">🔊 Hear Native Speed</button>
@@ -454,7 +539,7 @@
     } else if (state.spTask === 'rolePlay') {
       const rp = card.rolePlay;
       body = `
-        <p class="sheet-kicker">AQA Paper 2 · Candidate Role Play Card</p>
+        <p class="sheet-kicker">AQA Paper 2 · Candidate Role Play Card · ${esc(setLabel)}</p>
         <h2 class="sheet-title">${esc(rp.setting)}</h2>
         <p class="hint-text" style="margin-bottom:10px">Use the 12-minute prep timer above to plan short, accurate answers for all 5 bullets before revealing example responses.</p>
         <ol style="font-size:1rem;padding-left:20px">${rp.candidateBullets.map((b, i) => `<li style="margin-bottom:10px">${esc(b)}${state.spShowHints ? `<div class="quad-answer" style="margin-top:5px"><strong>Example:</strong> ${esc(rp.modelResponses[i])}</div>` : ''}</li>`).join('')}</ol>
@@ -463,7 +548,7 @@
     } else {
       const pc = card.photoCard;
       body = `
-        <p class="sheet-kicker">AQA Paper 2 · Photo Card &amp; PALMO Practice</p>
+        <p class="sheet-kicker">AQA Paper 2 · Photo Card &amp; PALMO Practice · ${esc(setLabel)}</p>
         <h2 class="sheet-title">${esc(topic.name)}</h2>
         <div style="display:flex;gap:20px;flex-wrap:wrap;margin:12px 0">
           <div class="photo-card-svg">${STUDIOS.PHOTO_SVGS[topic.id] || STUDIOS.PHOTO_SVGS.identity}</div>
@@ -485,6 +570,7 @@
 
     $('stuStage').innerHTML = top + `<div class="drill-card">${body}</div>`;
     $('stuStage').querySelectorAll('[data-stsp]').forEach(b => b.addEventListener('click', () => { AUDIO.stop(); state.spTask = b.dataset.stsp; state.spShowHints = false; renderSpeaking(); }));
+    $('stuStage').querySelectorAll('[data-stset]').forEach(b => b.addEventListener('click', () => { AUDIO.stop(); state.spSet = Number(b.dataset.stset) || 1; state.spShowHints = false; renderSpeaking(); }));
     $('sspPh')?.addEventListener('change', e => { state.spPhonics = e.target.checked; renderSpeaking(); });
     $('sspHintToggle')?.addEventListener('click', () => { state.spShowHints = !state.spShowHints; renderSpeaking(); });
     $('sspNorm')?.addEventListener('click', () => AUDIO.speak(card.readAloud.text, { rate: 0.95 }));
@@ -526,7 +612,8 @@
     const topic = curTopic();
     const sb = STUDIOS.SENTENCE_BUILDERS[topic.id] || STUDIOS.SENTENCE_BUILDERS.identity;
     const wm = STUDIOS.WRITING_MODELS[topic.id] || STUDIOS.WRITING_MODELS.identity;
-    const targetWords = state.tier === 'Higher' ? 150 : 90;
+    const targetWords = Number(state.wrTargetLen) || (state.tier === 'Higher' ? 150 : 90);
+    const promptText = targetWords === 50 ? (wm.prompt50 || wm.prompt90) : targetWords === 150 ? (wm.prompt150 || wm.prompt90) : wm.prompt90;
 
     const top = `
       <div class="stage-toolbar" style="margin-bottom:16px">
@@ -534,6 +621,11 @@
           <button type="button" class="sub-tab ${state.wrMode === 'planner' ? 'active' : ''}" data-swm="planner">Live ${targetWords}w Writing Coach</button>
           <button type="button" class="sub-tab ${state.wrMode === 'builder' ? 'active' : ''}" data-swm="builder">Sentence Builder</button>
           <button type="button" class="sub-tab ${state.wrMode === 'models' ? 'active' : ''}" data-swm="models">Grade 5 vs Grade 9</button>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="chip ${targetWords === 50 ? 'active' : ''}" data-swlen="50">50w (F Q2)</button>
+          <button type="button" class="chip ${targetWords === 90 ? 'active' : ''}" data-swlen="90">90w (Overlap)</button>
+          <button type="button" class="chip ${targetWords === 150 ? 'active' : ''}" data-swlen="150">150w (H Q3)</button>
         </div>
       </div>
     `;
@@ -570,7 +662,7 @@
     } else {
       const txt = state.wrDraft, words = txt.trim() ? txt.trim().split(/\s+/).length : 0, low = txt.toLowerCase();
       const checks = [
-        [`Words: ${words} / ~${targetWords}`, words >= targetWords - 15],
+        [`Words: ${words} / ~${targetWords}`, words >= Math.max(35, targetWords - 15)],
         ['Present Time Frame', /\b(soy|estoy|tengo|hago|voy|vivo|como|juego|suelo|me llevo|uso|reciclo|normalmente)\b/.test(low)],
         ['Past Time Frame', /\b(fui|fuimos|tuve|hice|vi|comí|visité|jugué|era|comía|hacía|había|ayer|pasado|antes|he\s+\w+(ado|ido|hecho))\b/.test(low)],
         ['Future / Conditional', /\b(voy a|vamos a|gustaría|encantaría|sería|viajaría|estudiaré|iré|haré|futuro|próximo)\b/.test(low)],
@@ -580,9 +672,9 @@
         ['Grade 7–9 Structure', /\b(lo bueno|lo malo|lo mejor|lo peor|si tuviera|si pudiera|si fuera|es importante que|es imprescindible que|lo cual|suelo)\b/.test(low)]
       ];
       body = `
-        <p class="sheet-kicker">AQA Paper 4 Live Writing Coach (${targetWords} words)</p>
+        <p class="sheet-kicker">AQA Paper 4 Live Writing Coach (~${targetWords} words)</p>
         <h2 class="sheet-title">${esc(topic.name)}</h2>
-        <div class="q-stimulus">${esc(wm.prompt90)}</div>
+        <div class="q-stimulus">${esc(promptText)}</div>
         <textarea id="swArea" class="form-textarea" style="min-height:160px" placeholder="Write your Spanish draft here — your AQA checklist updates automatically…">${esc(txt)}</textarea>
         ${accentBarHTML('swArea')}
         <div class="rubric-grid">${checks.map(([l, ok]) => `<div class="rubric-pill ${ok ? 'met' : ''}">${ok ? '✓ ' : '○ '}${l}</div>`).join('')}</div>
@@ -591,6 +683,7 @@
 
     $('stuStage').innerHTML = top + `<div class="drill-card">${body}</div>`;
     $('stuStage').querySelectorAll('[data-swm]').forEach(b => b.addEventListener('click', () => { state.wrMode = b.dataset.swm; renderWriting(); }));
+    $('stuStage').querySelectorAll('[data-swlen]').forEach(b => b.addEventListener('click', () => { state.wrTargetLen = Number(b.dataset.swlen) || 90; state.wrMode = 'planner'; renderWriting(); }));
     $('stuStage').querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { state.wrPicked[Number(b.dataset.sc)] = b.dataset.sv; renderWriting(); }));
     $('ssbSay')?.addEventListener('click', () => AUDIO.speak(state.wrPicked.filter(Boolean).join(' '), { rate: 0.9 }));
     $('ssbClr')?.addEventListener('click', () => { state.wrPicked = []; renderWriting(); });
